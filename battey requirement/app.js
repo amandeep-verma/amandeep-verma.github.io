@@ -3,7 +3,8 @@
 
   /**
    * Battery cell catalog.
-   * Add new cell objects to this array to expose additional cell types in the UI.
+   * Add new cell objects to this array to support additional cell types across the entire app.
+   * Example: { id: "nmc-3.7-5", name: "NMC 21700 3.7V 5A", voltage: 3.7, amps: 5 }
    */
   const CELL_TYPES = [
     {
@@ -16,8 +17,9 @@
 
   const state = {
     selectedCellId: CELL_TYPES[0].id,
-    targetVoltage: 12.8,
-    targetAmps: 60,
+    targetVoltage: null,
+    targetAmps: null,
+    lastCalc: null,
   };
 
   const el = {
@@ -51,6 +53,10 @@
 
     diagramCaption: document.getElementById("diagram-caption"),
     packDiagram: document.getElementById("pack-diagram"),
+    bpCellIcon: document.getElementById("bp-cell-icon"),
+    bpBaseCell: document.getElementById("bp-base-cell"),
+    bpTopologySummary: document.getElementById("bp-topology-summary"),
+    btnDownloadLayout: document.getElementById("btn-download-layout"),
   };
 
   function getSelectedCell() {
@@ -60,6 +66,10 @@
   function formatNum(value, maxDecimals = 2) {
     if (!Number.isFinite(value)) return "0";
     return Number(value.toFixed(maxDecimals)).toString();
+  }
+
+  function formatPower(watts) {
+    return watts >= 1000 ? `${formatNum(watts / 1000, 2)} kW` : `${formatNum(watts)} W`;
   }
 
   /**
@@ -74,35 +84,6 @@
     }
     const ceiled = Math.max(1, Math.ceil(raw));
     return { count: ceiled, raw, wasRounded: ceiled !== raw };
-  }
-
-  function calculatePack(cell, targetV, targetA) {
-    const safeV = Math.max(cell.voltage, targetV);
-    const safeA = Math.max(cell.amps, targetA);
-
-    const series = ceilWithTolerance(safeV, cell.voltage);
-    const parallel = ceilWithTolerance(safeA, cell.amps);
-
-    const S = series.count;
-    const P = parallel.count;
-    const total = S * P;
-
-    const achievedV = S * cell.voltage;
-    const achievedA = P * cell.amps;
-    const achievedW = achievedV * achievedA;
-
-    return {
-      S,
-      P,
-      total,
-      voltageRounded: series.wasRounded,
-      ampsRounded: parallel.wasRounded,
-      achievedV,
-      achievedA,
-      achievedW,
-      targetV: safeV,
-      targetA: safeA,
-    };
   }
 
   function renderCellMeta() {
@@ -126,6 +107,7 @@
     el.targetAmps.min = String(cell.amps);
     el.minVoltageHint.textContent = `≥ ${formatNum(cell.voltage)} V`;
     el.minAmpsHint.textContent = `≥ ${formatNum(cell.amps)} A`;
+    el.bpBaseCell.textContent = `${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`;
   }
 
   function validateField(kind, commitClamp = false) {
@@ -134,10 +116,23 @@
     const input = isVoltage ? el.targetVoltage : el.targetAmps;
     const frame = isVoltage ? el.voltageFrame : el.ampsFrame;
     const errEl = isVoltage ? el.voltageError : el.ampsError;
+    const minusBtn = isVoltage ? el.btnVMinus : el.btnAMinus;
     const minVal = isVoltage ? cell.voltage : cell.amps;
     const unit = isVoltage ? "V" : "A";
 
-    const parsed = parseFloat(input.value);
+    const rawText = input.value.trim();
+
+    if (rawText === "") {
+      frame.classList.remove("invalid");
+      errEl.classList.add("hidden");
+      errEl.textContent = "";
+      if (isVoltage) state.targetVoltage = null;
+      else state.targetAmps = null;
+      minusBtn.disabled = true;
+      return;
+    }
+
+    const parsed = parseFloat(rawText);
     const isInvalid = !Number.isFinite(parsed) || parsed < minVal;
 
     if (isInvalid) {
@@ -148,23 +143,24 @@
         frame.classList.remove("invalid");
         errEl.classList.add("hidden");
         errEl.textContent = "";
+        minusBtn.disabled = true;
       } else {
         frame.classList.add("invalid");
         errEl.classList.remove("hidden");
         errEl.textContent = `Min ${formatNum(minVal)} ${unit}`;
-        if (isVoltage) state.targetVoltage = minVal;
-        else state.targetAmps = minVal;
+        if (isVoltage) state.targetVoltage = null;
+        else state.targetAmps = null;
+        minusBtn.disabled = true;
       }
-    } else {
-      frame.classList.remove("invalid");
-      errEl.classList.add("hidden");
-      errEl.textContent = "";
-      if (isVoltage) state.targetVoltage = parsed;
-      else state.targetAmps = parsed;
+      return;
     }
 
-    el.btnVMinus.disabled = (parseFloat(el.targetVoltage.value) || cell.voltage) <= cell.voltage;
-    el.btnAMinus.disabled = (parseFloat(el.targetAmps.value) || cell.amps) <= cell.amps;
+    frame.classList.remove("invalid");
+    errEl.classList.add("hidden");
+    errEl.textContent = "";
+    if (isVoltage) state.targetVoltage = parsed;
+    else state.targetAmps = parsed;
+    minusBtn.disabled = parsed <= minVal;
   }
 
   function createCellSvg() {
@@ -179,9 +175,9 @@
     body.setAttribute("width", "31");
     body.setAttribute("height", "14");
     body.setAttribute("rx", "3");
-    body.setAttribute("fill", "#0284c7");
-    body.setAttribute("stroke", "#38bdf8");
-    body.setAttribute("stroke-opacity", "0.65");
+    body.setAttribute("fill", "#16a34a");
+    body.setAttribute("stroke", "#4ade80");
+    body.setAttribute("stroke-opacity", "0.75");
     body.setAttribute("stroke-width", "1");
 
     const sheen = document.createElementNS(ns, "rect");
@@ -244,7 +240,27 @@
     return [1, 2, "...", totalCount];
   }
 
-  function renderDiagram(cell, calc) {
+  function renderEmptyDiagram(message) {
+    el.packDiagram.innerHTML = "";
+    el.diagramCaption.textContent = "Enter target voltage and current above";
+
+    const empty = document.createElement("div");
+    empty.className = "blueprint-empty";
+
+    const icon = document.createElement("div");
+    icon.className = "blueprint-empty-icon";
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="10.5" x2="22" y2="13.5"/><line x1="7" y1="10" x2="7" y2="14"/><line x1="11" y1="10" x2="11" y2="14"/><line x1="15" y1="10" x2="15" y2="14"/></svg>';
+
+    const text = document.createElement("p");
+    text.textContent = message;
+
+    empty.appendChild(icon);
+    empty.appendChild(text);
+    el.packDiagram.appendChild(empty);
+  }
+
+  function renderDiagram(calc) {
     el.packDiagram.innerHTML = "";
     el.diagramCaption.textContent = `${calc.S} parallel group${calc.S > 1 ? "s" : ""} in series · ${calc.P} cell${calc.P > 1 ? "s" : ""} per group`;
 
@@ -273,16 +289,9 @@
     dimLeft.appendChild(vLine);
     shell.appendChild(dimLeft);
 
-    // Center matrix area: PACK - [Series Chain] PACK +
+    // Center matrix area (terminals sit on top of the battery enclosure)
     const matrixArea = document.createElement("div");
     matrixArea.className = "matrix-area";
-
-    const negTerm = document.createElement("div");
-    negTerm.className = "terminal-node neg";
-    negTerm.textContent = "PACK −";
-
-    const negLead = document.createElement("div");
-    negLead.className = "terminal-lead";
 
     const seriesChain = document.createElement("div");
     seriesChain.className = "series-chain";
@@ -335,18 +344,7 @@
       seriesChain.appendChild(groupCol);
     });
 
-    const posLead = document.createElement("div");
-    posLead.className = "terminal-lead";
-
-    const posTerm = document.createElement("div");
-    posTerm.className = "terminal-node pos";
-    posTerm.textContent = "PACK +";
-
-    matrixArea.appendChild(negTerm);
-    matrixArea.appendChild(negLead);
     matrixArea.appendChild(seriesChain);
-    matrixArea.appendChild(posLead);
-    matrixArea.appendChild(posTerm);
     shell.appendChild(matrixArea);
 
     // Bottom horizontal dimension line: Series
@@ -376,41 +374,465 @@
 
   function renderResults() {
     const cell = getSelectedCell();
-    const calc = calculatePack(cell, state.targetVoltage, state.targetAmps);
+    const hasV = state.targetVoltage !== null;
+    const hasA = state.targetAmps !== null;
 
-    el.resSeries.textContent = String(calc.S);
-    el.resSeriesSub.textContent = `${calc.S} × ${formatNum(cell.voltage)} V = ${formatNum(calc.achievedV)} V`;
+    const series = hasV ? ceilWithTolerance(state.targetVoltage, cell.voltage) : null;
+    const parallel = hasA ? ceilWithTolerance(state.targetAmps, cell.amps) : null;
 
-    el.resParallel.textContent = String(calc.P);
-    el.resParallelSub.textContent = `${calc.P} × ${formatNum(cell.amps)} A = ${formatNum(calc.achievedA)} A`;
+    el.bpBaseCell.textContent = `${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`;
 
-    el.resTotal.textContent = String(calc.total);
-    el.resConfigCode.textContent = `${calc.S}S${calc.P}P`;
-    el.resTotalSub.textContent = `${calc.S} series × ${calc.P} parallel`;
-
-    el.outVoltage.textContent = `${formatNum(calc.achievedV)} V`;
-    el.outAmps.textContent = `${formatNum(calc.achievedA)} A`;
-    el.outPower.textContent =
-      calc.achievedW >= 1000
-        ? `${formatNum(calc.achievedW / 1000, 2)} kW`
-        : `${formatNum(calc.achievedW)} W`;
-
-    if (calc.voltageRounded || calc.ampsRounded) {
-      el.exactBadge.textContent = "Rounded Up";
-      el.exactBadge.className = "status-pill rounded";
-      el.roundingBanner.className = "metric-sub is-rounded";
-      const parts = [];
-      if (calc.voltageRounded) parts.push(`${formatNum(calc.targetV)} V → ${formatNum(calc.achievedV)} V`);
-      if (calc.ampsRounded) parts.push(`${formatNum(calc.targetA)} A → ${formatNum(calc.achievedA)} A`);
-      el.roundingBanner.textContent = `Adjusted to whole cells: ${parts.join(" · ")}`;
+    if (series) {
+      const achievedV = series.count * cell.voltage;
+      el.resSeries.textContent = String(series.count);
+      el.resSeriesSub.textContent = `${series.count} × ${formatNum(cell.voltage)} V = ${formatNum(achievedV)} V`;
+      el.outVoltage.textContent = `${formatNum(achievedV)} V`;
     } else {
-      el.exactBadge.textContent = "Exact";
-      el.exactBadge.className = "status-pill exact";
-      el.roundingBanner.className = "metric-sub";
-      el.roundingBanner.textContent = `Matches ${formatNum(calc.targetV)} V · ${formatNum(calc.targetA)} A target`;
+      el.resSeries.textContent = "—";
+      el.resSeriesSub.textContent = "Enter target voltage";
+      el.outVoltage.textContent = "— V";
     }
 
-    renderDiagram(cell, calc);
+    if (parallel) {
+      const achievedA = parallel.count * cell.amps;
+      el.resParallel.textContent = String(parallel.count);
+      el.resParallelSub.textContent = `${parallel.count} × ${formatNum(cell.amps)} A = ${formatNum(achievedA)} A`;
+      el.outAmps.textContent = `${formatNum(achievedA)} A`;
+    } else {
+      el.resParallel.textContent = "—";
+      el.resParallelSub.textContent = "Enter target current";
+      el.outAmps.textContent = "— A";
+    }
+
+    if (series && parallel) {
+      const S = series.count;
+      const P = parallel.count;
+      const total = S * P;
+      const achievedV = S * cell.voltage;
+      const achievedA = P * cell.amps;
+      const achievedW = achievedV * achievedA;
+      const powerText = formatPower(achievedW);
+
+      el.resTotal.textContent = String(total);
+      el.resConfigCode.textContent = `${S}S ${P}P`;
+      el.resTotalSub.textContent = `${S} series × ${P} parallel`;
+      el.outPower.textContent = powerText;
+      el.bpTopologySummary.textContent = `${S}S ${P}P · ${total} cells`;
+
+      state.lastCalc = { cell, S, P, total, achievedV, achievedA, achievedW, powerText };
+      el.btnDownloadLayout.disabled = false;
+
+      if (series.wasRounded || parallel.wasRounded) {
+        el.exactBadge.textContent = "Rounded Up";
+        el.exactBadge.className = "status-pill rounded";
+        el.roundingBanner.className = "top-output-note is-rounded";
+        const parts = [];
+        if (series.wasRounded) {
+          parts.push(`${formatNum(state.targetVoltage)} V → ${formatNum(achievedV)} V`);
+        }
+        if (parallel.wasRounded) {
+          parts.push(`${formatNum(state.targetAmps)} A → ${formatNum(achievedA)} A`);
+        }
+        el.roundingBanner.textContent = `Adjusted to whole cells: ${parts.join(" · ")}`;
+      } else {
+        el.exactBadge.textContent = "Exact";
+        el.exactBadge.className = "status-pill exact";
+        el.roundingBanner.className = "top-output-note";
+        el.roundingBanner.textContent = `Matches ${formatNum(state.targetVoltage)} V · ${formatNum(state.targetAmps)} A target`;
+      }
+
+      renderDiagram({ S, P });
+    } else {
+      state.lastCalc = null;
+      el.btnDownloadLayout.disabled = true;
+      el.bpTopologySummary.textContent = "Awaiting target";
+
+      el.resTotal.textContent = "—";
+      el.resConfigCode.textContent = "—";
+      el.resTotalSub.textContent = "Awaiting voltage & current";
+      el.outPower.textContent = "— W";
+      el.exactBadge.textContent = "Waiting";
+      el.exactBadge.className = "status-pill waiting";
+      el.roundingBanner.className = "top-output-note";
+
+      if (!hasV && !hasA) {
+        el.roundingBanner.textContent = "Enter desired voltage and current";
+        renderEmptyDiagram("Enter your target voltage and current above to calculate cell counts and pack layout.");
+      } else if (!hasV) {
+        el.roundingBanner.textContent = "Enter desired voltage to complete pack";
+        renderEmptyDiagram("Enter your target voltage above to generate the pack wiring layout.");
+      } else {
+        el.roundingBanner.textContent = "Enter desired current to complete pack";
+        renderEmptyDiagram("Enter your target current above to generate the pack wiring layout.");
+      }
+    }
+  }
+
+  /* =========================================================
+   * High-DPI PNG Battery Pack Export
+   * ========================================================= */
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawCanvasPill(ctx, cx, cy, text, bg, border, textColor) {
+    ctx.font = "700 12px 'JetBrains Mono', ui-monospace, monospace";
+    const metrics = ctx.measureText(text);
+    const pw = metrics.width + 22;
+    const ph = 24;
+    const px = cx - pw / 2;
+    const py = cy - ph / 2;
+
+    drawRoundRect(ctx, px, py, pw, ph, ph / 2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, cy + 0.5);
+  }
+
+  function drawCanvasCellIcon(ctx, cx, topY) {
+    const x = cx - 18;
+    const y = topY;
+    drawRoundRect(ctx, x, y, 31, 14, 3);
+    ctx.fillStyle = "#16a34a";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.85)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    drawRoundRect(ctx, x + 2, y + 2, 27, 3, 1.5);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.fill();
+
+    drawRoundRect(ctx, x, y, 5, 14, 2);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+    ctx.fill();
+
+    drawRoundRect(ctx, x + 31, y + 3.5, 3.5, 7, 1.2);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fill();
+  }
+
+  function exportLayoutPng() {
+    if (!state.lastCalc) return;
+    const { cell, S, P, total, achievedV, achievedA, powerText } = state.lastCalc;
+
+    const sTokens = buildAxisTokens(S, 7);
+    const pTokens = buildAxisTokens(P, 4);
+
+    const colW = 86;
+    const arrowW = 26;
+    const cellW = 68;
+    const cellH = 44;
+    const cellGap = 7;
+    const colPadTop = 28;
+    const colPadBottom = 10;
+
+    const colH = colPadTop + pTokens.length * cellH + (pTokens.length - 1) * cellGap + colPadBottom;
+    const chainW = sTokens.length * colW + (sTokens.length - 1) * arrowW;
+    const leftDimAreaW = 112;
+    const padX = 48;
+
+    const topLidH = 86;
+    const casingTopPad = 28;
+    const bottomDimH = 54;
+    const footerH = 52;
+
+    const canvasW = Math.max(700, padX * 2 + leftDimAreaW + 16 + chainW);
+    const casingX = 24;
+    const casingY = topLidH;
+    const casingW = canvasW - 48;
+    const casingH = casingTopPad + colH + bottomDimH + footerH;
+    const canvasH = casingY + casingH + 22;
+
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvasW * scale;
+    canvas.height = canvasH * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    // Outer Dark Studio Background
+    ctx.fillStyle = "#070a0f";
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    // Top-Left Negative Terminal Post
+    const negX = casingX + 26;
+    drawRoundRect(ctx, negX + 18, casingY - 34, 24, 12, 3);
+    ctx.fillStyle = "#64748b";
+    ctx.fill();
+    drawRoundRect(ctx, negX, casingY - 24, 60, 26, 7);
+    ctx.fillStyle = "#141c2a";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "700 11px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("− NEG", negX + 30, casingY - 11);
+
+    // Top-Right Positive Terminal Post
+    const posX = casingX + casingW - 86;
+    drawRoundRect(ctx, posX + 18, casingY - 34, 24, 12, 3);
+    ctx.fillStyle = "#ef4444";
+    ctx.fill();
+    drawRoundRect(ctx, posX, casingY - 24, 60, 26, 7);
+    ctx.fillStyle = "rgba(127, 29, 29, 0.45)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.5)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#fecaca";
+    ctx.fillText("+ POS", posX + 30, casingY - 11);
+
+    // Top Center Total Output Header mounted on Casing Lid
+    const outputText = `${formatNum(achievedV)} V  ·  ${formatNum(achievedA)} A  ·  ${powerText}`;
+    ctx.font = "700 16px 'JetBrains Mono', ui-monospace, monospace";
+    const outBoxW = Math.max(290, ctx.measureText(outputText).width + 56);
+    const outBoxX = (canvasW - outBoxW) / 2;
+    const outBoxY = 18;
+    const outBoxH = casingY - outBoxY + 2;
+
+    drawRoundRect(ctx, outBoxX, outBoxY, outBoxW, outBoxH, 12);
+    ctx.fillStyle = "#111827";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 10px 'Plus Jakarta Sans', -apple-system, sans-serif";
+    ctx.fillText("TOTAL OUTPUT", canvasW / 2, outBoxY + 17);
+
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "700 16px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillText(outputText, canvasW / 2, outBoxY + 41);
+
+    // Battery Casing Interior
+    drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
+    ctx.fillStyle = "#06090e";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.38)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Clip CAD grid inside battery casing
+    ctx.save();
+    drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.05)";
+    ctx.lineWidth = 1;
+    for (let gx = casingX; gx <= casingX + casingW; gx += 24) {
+      ctx.beginPath();
+      ctx.moveTo(gx, casingY);
+      ctx.lineTo(gx, casingY + casingH);
+      ctx.stroke();
+    }
+    for (let gy = casingY; gy <= casingY + casingH; gy += 24) {
+      ctx.beginPath();
+      ctx.moveTo(casingX, gy);
+      ctx.lineTo(casingX + casingW, gy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Center schematic inside casing
+    const schematicW = leftDimAreaW + 16 + chainW;
+    const originX = (canvasW - schematicW) / 2;
+    const chainStartX = originX + leftDimAreaW + 16;
+    const matrixTopY = casingY + casingTopPad;
+    const midY = matrixTopY + colH / 2;
+
+    // Left vertical Parallel dimension line
+    const vLineX = originX + leftDimAreaW / 2;
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(vLineX - 6, matrixTopY);
+    ctx.lineTo(vLineX + 6, matrixTopY);
+    ctx.moveTo(vLineX, matrixTopY);
+    ctx.lineTo(vLineX, matrixTopY + colH);
+    ctx.moveTo(vLineX - 6, matrixTopY + colH);
+    ctx.lineTo(vLineX + 6, matrixTopY + colH);
+    ctx.stroke();
+
+    drawCanvasPill(
+      ctx,
+      vLineX,
+      midY,
+      `${P} Parallel`,
+      "#0b2618",
+      "rgba(74, 222, 128, 0.55)",
+      "#86efac"
+    );
+
+    // Series columns
+    let cursorX = chainStartX;
+    sTokens.forEach((sTok, sPos) => {
+      if (sPos > 0) {
+        const ax1 = cursorX + 4;
+        const ax2 = cursorX + arrowW - 4;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ax1, midY);
+        ctx.lineTo(ax2, midY);
+        ctx.moveTo(ax2 - 5, midY - 4.5);
+        ctx.lineTo(ax2, midY);
+        ctx.lineTo(ax2 - 5, midY + 4.5);
+        ctx.stroke();
+        cursorX += arrowW;
+      }
+
+      const isGapCol = sTok === "...";
+      drawRoundRect(ctx, cursorX, matrixTopY, colW, colH, 12);
+      if (isGapCol) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.04)";
+        ctx.fill();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
+      } else {
+        ctx.fillStyle = "rgba(14, 20, 30, 0.92)";
+        ctx.fill();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
+      }
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = isGapCol ? "#38bdf8" : "#4ade80";
+      ctx.font = "700 11px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isGapCol ? "···" : `S${sTok}`, cursorX + colW / 2, matrixTopY + 14);
+
+      pTokens.forEach((pTok, pIdx) => {
+        const cellX = cursorX + (colW - cellW) / 2;
+        const cellY = matrixTopY + colPadTop + pIdx * (cellH + cellGap);
+        const isEllipsis = isGapCol || pTok === "...";
+
+        drawRoundRect(ctx, cellX, cellY, cellW, cellH, 8);
+        if (isEllipsis) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.02)";
+          ctx.fill();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "800 16px 'Plus Jakarta Sans', -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("···", cellX + cellW / 2, cellY + cellH / 2);
+        } else {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          drawCanvasCellIcon(ctx, cellX + cellW / 2, cellY + 7);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "700 10.5px 'JetBrains Mono', ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`P${pTok}`, cellX + cellW / 2, cellY + 33);
+        }
+      });
+
+      cursorX += colW;
+    });
+
+    // Bottom horizontal Series dimension line
+    const hLineY = matrixTopY + colH + 26;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(chainStartX, hLineY - 6);
+    ctx.lineTo(chainStartX, hLineY + 6);
+    ctx.moveTo(chainStartX, hLineY);
+    ctx.lineTo(chainStartX + chainW, hLineY);
+    ctx.moveTo(chainStartX + chainW, hLineY - 6);
+    ctx.lineTo(chainStartX + chainW, hLineY + 6);
+    ctx.stroke();
+
+    drawCanvasPill(
+      ctx,
+      chainStartX + chainW / 2,
+      hLineY,
+      `${S} Series`,
+      "#0b2538",
+      "rgba(56, 189, 248, 0.55)",
+      "#7dd3fc"
+    );
+
+    // Bottom Casing Spec Footer (Cell Icon + Base Cell | Topology Summary)
+    const footerTopY = casingY + casingH - footerH;
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.18)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(casingX + 20, footerTopY);
+    ctx.lineTo(casingX + casingW - 20, footerTopY);
+    ctx.stroke();
+
+    const textY = footerTopY + 26;
+    ctx.textBaseline = "middle";
+
+    // Left: Mini Cell Icon + BASE CELL
+    drawCanvasCellIcon(ctx, casingX + 42, textY - 7);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 10.5px 'Plus Jakarta Sans', -apple-system, sans-serif";
+    ctx.fillText("BASE CELL", casingX + 68, textY);
+    const labelW = ctx.measureText("BASE CELL").width;
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "600 12.5px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillText(`${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`, casingX + 68 + labelW + 10, textY);
+
+    // Right: TOPOLOGY summary
+    const topoText = `${S}S ${P}P · ${total} cells`;
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "600 12.5px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillText(topoText, casingX + casingW - 24, textY);
+    const topoW = ctx.measureText(topoText).width;
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 10.5px 'Plus Jakarta Sans', -apple-system, sans-serif";
+    ctx.fillText("TOPOLOGY", casingX + casingW - 24 - topoW - 10, textY);
+
+    const filename = `battery-pack-${S}S-${P}P.png`;
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    } else {
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
   }
 
   // Event Bindings
@@ -449,17 +871,26 @@
       const input = isVoltage ? el.targetVoltage : el.targetAmps;
       const minVal = isVoltage ? cell.voltage : cell.amps;
       const delta = parseFloat(btn.dataset.delta);
-      const current = parseFloat(input.value) || minVal;
-      const next = Math.max(minVal, Number((current + delta).toFixed(2)));
-      input.value = String(next);
+
+      if (input.value.trim() === "") {
+        input.value = String(minVal);
+      } else {
+        const current = parseFloat(input.value) || minVal;
+        const next = Math.max(minVal, Number((current + delta).toFixed(2)));
+        input.value = String(next);
+      }
+
       validateField(isVoltage ? "voltage" : "amps", true);
       renderResults();
     });
   });
 
-  // Initial Render
+  el.btnDownloadLayout.addEventListener("click", exportLayoutPng);
+
+  // Initial Render (starts blank)
+  el.bpCellIcon.appendChild(createCellSvg());
   renderCellMeta();
-  validateField("voltage", true);
-  validateField("amps", true);
+  validateField("voltage", false);
+  validateField("amps", false);
   renderResults();
 })();
