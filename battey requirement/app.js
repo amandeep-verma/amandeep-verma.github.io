@@ -313,7 +313,7 @@
         gapCol.className = "series-ellipsis-col";
         const tag = document.createElement("span");
         tag.className = "group-tag";
-        tag.style.color = "#38bdf8";
+        tag.style.color = "#91beeb";
         tag.textContent = "···";
         gapCol.appendChild(tag);
 
@@ -477,7 +477,7 @@
   }
 
   function drawCanvasPill(ctx, cx, cy, text, bg, border, textColor) {
-    ctx.font = "700 12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.font = "600 12px 'IBM Plex Mono', ui-monospace, monospace";
     const metrics = ctx.measureText(text);
     const pw = metrics.width + 22;
     const ph = 24;
@@ -559,23 +559,23 @@
     const ctx = canvas.getContext("2d");
     ctx.scale(scale, scale);
 
-    // Outer Dark Studio Background
-    ctx.fillStyle = "#070a0f";
+    // Outer Paraform #1a1a1a Showcase Background
+    ctx.fillStyle = "#1a1a1a";
     ctx.fillRect(0, 0, canvasW, canvasH);
 
     // Top-Left Negative Terminal Post
     const negX = casingX + 26;
     drawRoundRect(ctx, negX + 18, casingY - 34, 24, 12, 3);
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#737373";
     ctx.fill();
     drawRoundRect(ctx, negX, casingY - 24, 60, 26, 7);
-    ctx.fillStyle = "#141c2a";
+    ctx.fillStyle = "#242625";
     ctx.fill();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "700 11px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillStyle = "#e5e5e5";
+    ctx.font = "600 11px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("− NEG", negX + 30, casingY - 11);
@@ -588,7 +588,7 @@
     drawRoundRect(ctx, posX, casingY - 24, 60, 26, 7);
     ctx.fillStyle = "rgba(127, 29, 29, 0.45)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(248, 113, 113, 0.5)";
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.45)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.fillStyle = "#fecaca";
@@ -596,40 +596,40 @@
 
     // Top Center Total Output Header mounted on Casing Lid
     const outputText = `${formatNum(achievedV)} V  ·  ${formatNum(achievedA)} A  ·  ${powerText}`;
-    ctx.font = "700 16px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.font = "600 16px 'IBM Plex Mono', ui-monospace, monospace";
     const outBoxW = Math.max(290, ctx.measureText(outputText).width + 56);
     const outBoxX = (canvasW - outBoxW) / 2;
     const outBoxY = 18;
     const outBoxH = casingY - outBoxY + 2;
 
     drawRoundRect(ctx, outBoxX, outBoxY, outBoxW, outBoxH, 12);
-    ctx.fillStyle = "#111827";
+    ctx.fillStyle = "#111312";
     ctx.fill();
-    ctx.strokeStyle = "rgba(74, 222, 128, 0.35)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = "#64748b";
-    ctx.font = "700 10px 'Plus Jakarta Sans', -apple-system, sans-serif";
-    ctx.fillText("TOTAL OUTPUT", canvasW / 2, outBoxY + 17);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.font = "400 12px 'Newsreader', Georgia, serif";
+    ctx.fillText("Total Output", canvasW / 2, outBoxY + 17);
 
     ctx.fillStyle = "#4ade80";
-    ctx.font = "700 16px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.font = "600 16px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.fillText(outputText, canvasW / 2, outBoxY + 41);
 
     // Battery Casing Interior
     drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
-    ctx.fillStyle = "#06090e";
+    ctx.fillStyle = "#0c0e0d";
     ctx.fill();
-    ctx.strokeStyle = "rgba(74, 222, 128, 0.38)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     // Clip CAD grid inside battery casing
     ctx.save();
     drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
     ctx.clip();
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.05)";
+    ctx.strokeStyle = "rgba(145, 190, 235, 0.05)";
     ctx.lineWidth = 1;
     for (let gx = casingX; gx <= casingX + casingW; gx += 24) {
       ctx.beginPath();
@@ -681,7 +681,7 @@
       if (sPos > 0) {
         const ax1 = cursorX + 4;
         const ax2 = cursorX + arrowW - 4;
-        ctx.strokeStyle = "#38bdf8";
+        ctx.strokeStyle = "#91beeb";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(ax1, midY);
@@ -694,24 +694,24 @@
       }
 
       const isGapCol = sTok === "...";
-      drawRoundRect(ctx, cursorX, matrixTopY, colW, colH, 12);
+      drawRoundRect(ctx, cursorX, matrixTopY, colW, colH, 10);
       if (isGapCol) {
-        ctx.fillStyle = "rgba(56, 189, 248, 0.04)";
+        ctx.fillStyle = "rgba(145, 190, 235, 0.04)";
         ctx.fill();
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
+        ctx.strokeStyle = "rgba(145, 190, 235, 0.45)";
       } else {
-        ctx.fillStyle = "rgba(14, 20, 30, 0.92)";
+        ctx.fillStyle = "rgba(26, 26, 26, 0.85)";
         ctx.fill();
         ctx.setLineDash([]);
-        ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.42)";
       }
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = isGapCol ? "#38bdf8" : "#4ade80";
-      ctx.font = "700 11px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.fillStyle = isGapCol ? "#91beeb" : "#4ade80";
+      ctx.font = "600 11px 'IBM Plex Mono', ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(isGapCol ? "···" : `S${sTok}`, cursorX + colW / 2, matrixTopY + 14);
@@ -726,13 +726,13 @@
           ctx.fillStyle = "rgba(255, 255, 255, 0.02)";
           ctx.fill();
           ctx.setLineDash([3, 3]);
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
           ctx.lineWidth = 1;
           ctx.stroke();
           ctx.setLineDash([]);
 
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "800 16px 'Plus Jakarta Sans', -apple-system, sans-serif";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.font = "700 16px 'DM Sans', -apple-system, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("···", cellX + cellW / 2, cellY + cellH / 2);
@@ -744,8 +744,8 @@
           ctx.stroke();
 
           drawCanvasCellIcon(ctx, cellX + cellW / 2, cellY + 7);
-          ctx.fillStyle = "#cbd5e1";
-          ctx.font = "700 10.5px 'JetBrains Mono', ui-monospace, monospace";
+          ctx.fillStyle = "#e5e5e5";
+          ctx.font = "600 10.5px 'IBM Plex Mono', ui-monospace, monospace";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(`P${pTok}`, cellX + cellW / 2, cellY + 33);
@@ -757,7 +757,7 @@
 
     // Bottom horizontal Series dimension line
     const hLineY = matrixTopY + colH + 26;
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+    ctx.strokeStyle = "rgba(145, 190, 235, 0.65)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(chainStartX, hLineY - 6);
@@ -773,14 +773,14 @@
       chainStartX + chainW / 2,
       hLineY,
       `${S} Series`,
-      "#0b2538",
-      "rgba(56, 189, 248, 0.55)",
-      "#7dd3fc"
+      "#182430",
+      "rgba(145, 190, 235, 0.5)",
+      "#c7e0f7"
     );
 
     // Bottom Casing Spec Footer (Cell Icon + Base Cell | Topology Summary)
     const footerTopY = casingY + casingH - footerH;
-    ctx.strokeStyle = "rgba(74, 222, 128, 0.18)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(casingX + 20, footerTopY);
@@ -793,23 +793,23 @@
     // Left: Mini Cell Icon + BASE CELL
     drawCanvasCellIcon(ctx, casingX + 42, textY - 7);
     ctx.textAlign = "left";
-    ctx.fillStyle = "#64748b";
-    ctx.font = "700 10.5px 'Plus Jakarta Sans', -apple-system, sans-serif";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
     ctx.fillText("BASE CELL", casingX + 68, textY);
     const labelW = ctx.measureText("BASE CELL").width;
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "600 12.5px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "500 12.5px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.fillText(`${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`, casingX + 68 + labelW + 10, textY);
 
     // Right: TOPOLOGY summary
     const topoText = `${S}S ${P}P · ${total} cells`;
     ctx.textAlign = "right";
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "600 12.5px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "500 12.5px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.fillText(topoText, casingX + casingW - 24, textY);
     const topoW = ctx.measureText(topoText).width;
-    ctx.fillStyle = "#64748b";
-    ctx.font = "700 10.5px 'Plus Jakarta Sans', -apple-system, sans-serif";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
     ctx.fillText("TOPOLOGY", casingX + casingW - 24 - topoW - 10, textY);
 
     const filename = `battery-pack-${S}S-${P}P.png`;

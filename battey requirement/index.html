@@ -6,7 +6,7 @@
   <title>Lithium Battery Configurator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -23,8 +23,8 @@
           <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="brandHousing" x1="4" y1="6" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#1e293b" />
-                <stop offset="100%" stop-color="#0b111a" />
+                <stop offset="0%" stop-color="#2a2a2a" />
+                <stop offset="100%" stop-color="#1a1a1a" />
               </linearGradient>
               <linearGradient id="brandCore" x1="10" y1="12" x2="30" y2="31" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#4ade80" />
@@ -32,16 +32,16 @@
               </linearGradient>
             </defs>
             <!-- Top positive & negative module terminals -->
-            <rect x="11" y="4" width="6" height="4" rx="1.5" fill="#64748b" />
-            <rect x="23" y="4" width="6" height="4" rx="1.5" fill="#4ade80" />
+            <rect x="11" y="4" width="6" height="4" rx="1.5" fill="#737373" />
+            <rect x="23" y="4" width="6" height="4" rx="1.5" fill="#16a34a" />
             <!-- Main anodized module body -->
-            <rect x="6" y="8" width="28" height="27" rx="7" fill="url(#brandHousing)" stroke="rgba(74,222,128,0.45)" stroke-width="1.4" />
+            <rect x="6" y="8" width="28" height="27" rx="7" fill="url(#brandHousing)" stroke="rgba(26,26,26,0.22)" stroke-width="1.2" />
             <!-- Inner energy bars + clean bolt -->
-            <rect x="10.5" y="13" width="19" height="17" rx="4" fill="rgba(34,197,94,0.12)" stroke="rgba(74,222,128,0.28)" stroke-width="1" />
+            <rect x="10.5" y="13" width="19" height="17" rx="4" fill="rgba(34,197,94,0.14)" stroke="rgba(74,222,128,0.38)" stroke-width="1" />
             <path d="M21.5 15.5L15.5 22H19.8L18.5 27.5L24.5 21H20.2L21.5 15.5Z" fill="url(#brandCore)" />
           </svg>
         </div>
-        <h1>Lithium Battery Configurator</h1>
+        <h1>Lithium Battery <span class="heading-muted">Configurator</span></h1>
       </div>
     </header>
 
@@ -149,10 +149,10 @@
               <rect x="214" y="24" width="6" height="62" rx="2" fill="#0f172a" />
               <rect x="220" y="29" width="10" height="52" rx="3" fill="url(#capMetalGrad)" />
               <rect x="230" y="40" width="11" height="30" rx="4" fill="url(#capMetalGrad)" />
-              <text x="42" y="61" fill="rgba(255,255,255,0.38)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="700">−</text>
-              <text x="195" y="61" fill="rgba(255,255,255,0.72)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="14" font-weight="700">+</text>
-              <text x="121" y="53" text-anchor="middle" fill="rgba(255,255,255,0.95)" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em">LITHIUM CELL</text>
-              <text id="hero-cell-spec-text" x="121" y="69" text-anchor="middle" fill="rgba(187,247,208,0.95)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">3.2V · 15A</text>
+              <text x="42" y="61" fill="rgba(255,255,255,0.38)" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13" font-weight="700">−</text>
+              <text x="195" y="61" fill="rgba(255,255,255,0.72)" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" font-weight="700">+</text>
+              <text x="121" y="53" text-anchor="middle" fill="rgba(255,255,255,0.95)" font-family="DM Sans, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em">LITHIUM CELL</text>
+              <text id="hero-cell-spec-text" x="121" y="69" text-anchor="middle" fill="rgba(187,247,208,0.95)" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">3.2V · 15A</text>
             </g>
           </svg>
         </div>
