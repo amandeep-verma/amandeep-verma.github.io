@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lithium Battery Configurator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient cell watermark in background -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="ambient-glow glow-cyan"></div>
+    <div class="ambient-glow glow-emerald"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="18" height="10" rx="2.5" />
+            <line x1="22" y1="10.5" x2="22" y2="13.5" />
+            <path d="M10 10l-2 2.5h3L9 15" />
+          </svg>
+        </div>
+        <h1>Lithium Battery Configurator</h1>
+      </div>
+    </header>
+
+    <main class="studio-layout">
+      <!-- TOP COMMAND DOCK: COMPACT INPUTS + LITHIUM CELL SHOWCASE -->
+      <section class="command-dock" aria-label="Battery Input Controls">
+        <div class="controls-cluster">
+          <div class="control-item control-cell">
+            <label class="control-label" for="cell-select">Cell Type</label>
+            <div class="select-wrap">
+              <select id="cell-select" class="select-input"></select>
+              <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <polyline points="4 6 8 10 12 6" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="control-item control-numeric">
+            <div class="control-label-row">
+              <label class="control-label" for="target-voltage">Voltage</label>
+              <span class="min-tag" id="min-voltage-hint">≥ 3.2 V</span>
+            </div>
+            <div class="stepper-box" id="voltage-frame">
+              <button type="button" class="step-btn" id="btn-v-minus" data-target="target-voltage" data-delta="-1" aria-label="Decrease voltage">−</button>
+              <div class="input-core">
+                <input
+                  id="target-voltage"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="3.2"
+                  value="12.8"
+                  class="num-input"
+                />
+                <span class="unit-suffix">V</span>
+              </div>
+              <button type="button" class="step-btn" id="btn-v-plus" data-target="target-voltage" data-delta="1" aria-label="Increase voltage">+</button>
+            </div>
+            <p class="field-error hidden" id="voltage-error" role="alert"></p>
+          </div>
+
+          <div class="control-item control-numeric">
+            <div class="control-label-row">
+              <label class="control-label" for="target-amps">Current</label>
+              <span class="min-tag" id="min-amps-hint">≥ 15 A</span>
+            </div>
+            <div class="stepper-box" id="amps-frame">
+              <button type="button" class="step-btn" id="btn-a-minus" data-target="target-amps" data-delta="-5" aria-label="Decrease current">−</button>
+              <div class="input-core">
+                <input
+                  id="target-amps"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="15"
+                  value="60"
+                  class="num-input"
+                />
+                <span class="unit-suffix">A</span>
+              </div>
+              <button type="button" class="step-btn" id="btn-a-plus" data-target="target-amps" data-delta="5" aria-label="Increase current">+</button>
+            </div>
+            <p class="field-error hidden" id="amps-error" role="alert"></p>
+          </div>
+        </div>
+
+        <!-- Studio 3D-shaded Lithium Cell Hardware Showcase -->
+        <div class="cell-showcase" aria-hidden="true">
+          <svg class="hero-cell-svg" viewBox="0 0 260 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cellBodyGrad" x1="28" y1="22" x2="28" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="22%" stop-color="#0284c7" />
+                <stop offset="55%" stop-color="#0f172a" />
+                <stop offset="85%" stop-color="#0369a1" />
+                <stop offset="100%" stop-color="#0c4a6e" />
+              </linearGradient>
+              <linearGradient id="capMetalGrad" x1="220" y1="26" x2="220" y2="84" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f1f5f9" />
+                <stop offset="40%" stop-color="#94a3b8" />
+                <stop offset="75%" stop-color="#475569" />
+                <stop offset="100%" stop-color="#cbd5e1" />
+              </linearGradient>
+              <linearGradient id="negMetalGrad" x1="18" y1="24" x2="18" y2="86" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#cbd5e1" />
+                <stop offset="50%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#94a3b8" />
+              </linearGradient>
+              <linearGradient id="sheenGrad" x1="40" y1="26" x2="210" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+                <stop offset="50%" stop-color="rgba(255,255,255,0.28)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0.05)" />
+              </linearGradient>
+              <filter id="cellDropShadow" x="-10%" y="-15%" width="120%" height="145%">
+                <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000000" flood-opacity="0.55" />
+              </filter>
+            </defs>
+
+            <g filter="url(#cellDropShadow)">
+              <!-- Negative base ring -->
+              <rect x="16" y="25" width="14" height="60" rx="5" fill="url(#negMetalGrad)" />
+              <!-- Main cylindrical lithium body -->
+              <rect x="24" y="22" width="194" height="66" rx="8" fill="url(#cellBodyGrad)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+              <!-- Specular highlight -->
+              <rect x="30" y="26" width="182" height="10" rx="4" fill="url(#sheenGrad)" />
+              <!-- Insulator ring -->
+              <rect x="214" y="24" width="6" height="62" rx="2" fill="#0f172a" />
+              <!-- Positive shoulder -->
+              <rect x="220" y="29" width="10" height="52" rx="3" fill="url(#capMetalGrad)" />
+              <!-- Positive button terminal -->
+              <rect x="230" y="40" width="11" height="30" rx="4" fill="url(#capMetalGrad)" />
+              <!-- Subtle terminal polarity marks -->
+              <text x="42" y="61" fill="rgba(255,255,255,0.35)" font-family="ui-monospace, monospace" font-size="13" font-weight="700">−</text>
+              <text x="195" y="61" fill="rgba(255,255,255,0.65)" font-family="ui-monospace, monospace" font-size="14" font-weight="700">+</text>
+              <!-- Cell etching -->
+              <text x="121" y="53" text-anchor="middle" fill="rgba(255,255,255,0.9)" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em">LITHIUM CELL</text>
+              <text id="hero-cell-spec-text" x="121" y="69" text-anchor="middle" fill="rgba(186,230,253,0.85)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">3.2V · 15A</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- TELEMETRY RESULTS ROW -->
+      <section class="telemetry-grid" aria-label="Pack Calculation Results">
+        <article class="metric-card accent-series">
+          <div class="metric-top">
+            <span class="metric-eyebrow">In Series</span>
+            <span class="metric-badge series-badge">S</span>
+          </div>
+          <div class="metric-figure">
+            <strong id="res-series">4</strong>
+            <span>cells</span>
+          </div>
+          <p class="metric-sub" id="res-series-sub">4 × 3.2 V = 12.8 V</p>
+        </article>
+
+        <article class="metric-card accent-parallel">
+          <div class="metric-top">
+            <span class="metric-eyebrow">In Parallel</span>
+            <span class="metric-badge parallel-badge">P</span>
+          </div>
+          <div class="metric-figure">
+            <strong id="res-parallel">4</strong>
+            <span>cells</span>
+          </div>
+          <p class="metric-sub" id="res-parallel-sub">4 × 15 A = 60 A</p>
+        </article>
+
+        <article class="metric-card accent-total">
+          <div class="metric-top">
+            <span class="metric-eyebrow">Total Cells</span>
+            <span class="metric-badge total-badge" id="res-config-code">4S4P</span>
+          </div>
+          <div class="metric-figure">
+            <strong id="res-total">16</strong>
+            <span>cells</span>
+          </div>
+          <p class="metric-sub" id="res-total-sub">4 series × 4 parallel</p>
+        </article>
+
+        <article class="metric-card output-card">
+          <div class="metric-top">
+            <span class="metric-eyebrow">Achieved Output</span>
+            <span id="exact-badge" class="status-pill exact">Exact</span>
+          </div>
+          <div class="achieved-triple">
+            <div>
+              <span class="mini-k">Voltage</span>
+              <strong id="out-voltage">12.8 V</strong>
+            </div>
+            <div>
+              <span class="mini-k">Current</span>
+              <strong id="out-amps">60 A</strong>
+            </div>
+            <div>
+              <span class="mini-k">Power</span>
+              <strong id="out-power">768 W</strong>
+            </div>
+          </div>
+          <p class="metric-sub" id="rounding-banner">Matches 12.8 V · 60 A target</p>
+        </article>
+      </section>
+
+      <!-- CENTERPIECE BLUEPRINT: PACK WIRING LAYOUT -->
+      <section class="blueprint-panel" aria-label="Pack Wiring Layout">
+        <div class="blueprint-header">
+          <div>
+            <h2>Pack Wiring Layout</h2>
+            <p class="blueprint-sub" id="diagram-caption">4 parallel groups in series · 4 cells per group</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span class="legend-item"><i class="dot dot-parallel"></i>Parallel group</span>
+            <span class="legend-item"><i class="dot dot-series"></i>Series bus</span>
+          </div>
+        </div>
+
+        <div class="blueprint-canvas">
+          <span class="corner-mark tl" aria-hidden="true"></span>
+          <span class="corner-mark tr" aria-hidden="true"></span>
+          <span class="corner-mark bl" aria-hidden="true"></span>
+          <span class="corner-mark br" aria-hidden="true"></span>
+          <div id="pack-diagram" class="pack-diagram" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
