@@ -194,9 +194,6 @@ body {
 
 .select-input {
   width: 100%;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
   background: var(--white);
   border: 1px solid var(--border-light-strong);
   border-radius: var(--radius-md);
@@ -204,7 +201,7 @@ body {
   font-family: var(--font-body);
   font-size: 0.9rem;
   font-weight: 500;
-  padding: 10px 34px 10px 13px;
+  padding: 10px 12px;
   height: 44px;
   cursor: pointer;
   box-shadow: 0 1px 4px rgba(12, 12, 13, 0.05);
@@ -213,11 +210,6 @@ body {
 
 .select-input:disabled {
   cursor: default;
-  padding-right: 13px;
-}
-
-.select-input:disabled + .select-chevron {
-  display: none;
 }
 
 .select-input:focus {
@@ -226,22 +218,10 @@ body {
   box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.08);
 }
 
-.select-chevron {
-  position: absolute;
-  right: 11px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 14px;
-  height: 14px;
-  color: var(--ink-secondary);
-  pointer-events: none;
-}
-
-/* Crisp White Stepper Inputs */
+/* Crisp White Numeric Inputs */
 .stepper-box {
-  display: grid;
-  grid-template-columns: 34px 1fr 34px;
-  align-items: stretch;
+  display: flex;
+  align-items: center;
   height: 44px;
   background: var(--white);
   border: 1px solid var(--border-light-strong);
@@ -261,42 +241,12 @@ body {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
-.step-btn {
-  border: none;
-  background: rgba(26, 26, 26, 0.025);
-  color: var(--ink-secondary);
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  touch-action: manipulation;
-  transition: background 0.12s ease, color 0.12s ease;
-}
-
-.step-btn:first-child {
-  border-right: 1px solid var(--border-light);
-}
-
-.step-btn:last-child {
-  border-left: 1px solid var(--border-light);
-}
-
-.step-btn:hover:not(:disabled) {
-  background: rgba(26, 26, 26, 0.07);
-  color: var(--ink);
-}
-
-.step-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
 .input-core {
+  width: 100%;
   display: flex;
   align-items: center;
-  padding: 0 8px;
-  gap: 5px;
+  padding: 0 13px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -309,7 +259,7 @@ body {
   font-family: var(--font-mono);
   font-size: 0.98rem;
   font-weight: 600;
-  text-align: right;
+  text-align: left;
   -moz-appearance: textfield;
 }
 
@@ -493,6 +443,8 @@ body {
 
 /* Pack Wiring Layout: Paraform Signature #1a1a1a Dark Showcase Band */
 .blueprint-panel {
+  position: relative;
+  overflow: hidden;
   background: var(--black);
   color: var(--dark-ink);
   border-radius: var(--radius-lg);
@@ -503,10 +455,27 @@ body {
   box-shadow: 0 24px 48px -22px rgba(26, 26, 26, 0.45);
 }
 
+.layout-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.layout-watermark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .blueprint-header {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 14px;
@@ -521,12 +490,6 @@ body {
   letter-spacing: -0.025em;
   line-height: 1.15;
   color: var(--dark-ink);
-}
-
-.blueprint-sub {
-  margin: 4px 0 0;
-  font-size: 0.84rem;
-  color: var(--dark-ink-secondary);
 }
 
 .blueprint-actions {
@@ -607,13 +570,22 @@ body {
   background: var(--brand-sky);
 }
 
-/* Physical Battery Pack Enclosure */
+/* Physical Battery Pack Enclosure with External Dimension Lines */
 .battery-enclosure {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
+  align-items: stretch;
 }
 
 .battery-top-deck {
+  grid-column: 2;
+  grid-row: 1;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: end;
@@ -645,13 +617,13 @@ body {
 }
 
 .top-terminal.neg .terminal-post {
-  background: linear-gradient(180deg, #a3a3a3, #525252);
+  background: linear-gradient(180deg, #525252, #262626);
 }
 
 .top-terminal.neg .terminal-collar {
-  background: #242625;
-  color: #e5e5e5;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #0a0b0b;
+  color: #d4d4d4;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-bottom: none;
 }
 
@@ -666,50 +638,60 @@ body {
   border-bottom: none;
 }
 
-/* Total Output mounted on top of battery casing */
-.top-output-bar {
+/* Standalone Topology Pill above Battery Casing (no shared border) */
+.top-topology-pill {
   justify-self: center;
-  display: flex;
-  flex-direction: column;
+  align-self: center;
+  margin-bottom: 10px;
+  display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 9px 20px 10px;
+  gap: 10px;
+  padding: 7px 16px;
   background: var(--rich-dark);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  border-bottom: none;
-  border-radius: 12px 12px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
   max-width: 100%;
 }
 
-.top-output-head {
+.top-topology-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dark-ink-muted);
+}
+
+.top-topology-pill strong {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--dark-ink);
+  white-space: nowrap;
+}
+
+.bp-output-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  white-space: nowrap;
+  flex-wrap: nowrap;
 }
 
-.top-output-label {
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--dark-ink-secondary);
-}
-
-.top-output-values {
-  display: flex;
-  flex-wrap: wrap;
+.bp-output-values {
+  display: inline-flex;
   align-items: baseline;
-  justify-content: center;
-  gap: 8px;
+  gap: 7px;
+  white-space: nowrap;
 }
 
-.out-chip strong {
+.bp-output-values strong {
   font-family: var(--font-mono);
-  font-size: 1.06rem;
+  font-size: 0.98rem;
   font-weight: 600;
   color: var(--dark-ink);
 }
 
-.out-power-chip strong {
+.bp-output-values .out-power-val {
   color: var(--eco-bright);
 }
 
@@ -718,28 +700,29 @@ body {
   font-weight: 600;
 }
 
-.top-output-note {
-  margin: 0;
-  font-size: 0.73rem;
-  color: var(--dark-ink-secondary);
-  text-align: center;
-}
-
-.top-output-note.is-rounded {
-  color: #fbbf24;
+/* Base Cell Bar below the Battery Container */
+.below-battery-bar {
+  grid-column: 2;
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 6px 0;
 }
 
 /* Casing Interior */
 .blueprint-canvas {
+  grid-column: 2;
+  grid-row: 2;
   position: relative;
   border-radius: var(--radius-md);
   border: 1.5px solid rgba(255, 255, 255, 0.18);
-  background-color: var(--case-interior);
+  background-color: rgba(12, 14, 13, 0.72);
   background-image:
     linear-gradient(rgba(145, 190, 235, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(145, 190, 235, 0.045) 1px, transparent 1px);
   background-size: 24px 24px;
-  padding: 26px 22px 15px;
+  padding: 24px 22px 15px;
   max-width: 100%;
   display: flex;
   flex-direction: column;
@@ -876,23 +859,14 @@ body {
   color: var(--dark-ink-secondary);
 }
 
-.schematic-shell {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: auto auto;
-  gap: 16px 18px;
-  align-items: center;
-  margin-inline: auto;
-}
-
-/* Left Dimension Line (Parallel) */
-.dim-left {
+/* External Dimension Lines (Outside Battery Container) */
+.dim-left-outer {
   grid-column: 1;
-  grid-row: 1;
+  grid-row: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  margin-right: 14px;
 }
 
 .dim-line-vertical {
@@ -918,14 +892,14 @@ body {
   background: rgba(74, 222, 128, 0.55);
 }
 
-/* Bottom Dimension Line (Series) */
-.dim-bottom {
+.dim-bottom-outer {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 3;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
+  margin-top: 12px;
 }
 
 .dim-line-horizontal {
@@ -959,9 +933,25 @@ body {
 }
 
 .dim-badge-parallel {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  line-height: 1.15;
   background: rgba(22, 163, 74, 0.22);
   color: #86efac;
   border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.dim-badge-parallel strong,
+.dim-badge-parallel span {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
 }
 
 .dim-badge-series {
@@ -972,16 +962,15 @@ body {
 
 /* Inner Matrix Area */
 .matrix-area {
-  grid-column: 2;
-  grid-row: 1;
   display: flex;
   align-items: center;
+  margin-inline: auto;
 }
 
 .series-chain {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .parallel-group-col {
@@ -1160,12 +1149,8 @@ body {
     white-space: nowrap;
   }
 
-  .stepper-box {
-    grid-template-columns: 32px 1fr 32px;
-  }
-
   .input-core {
-    padding: 0 6px;
+    padding: 0 11px;
   }
 
   .num-input,
@@ -1201,7 +1186,7 @@ body {
     gap: 10px;
   }
 
-  /* Battery Top Lid on Mobile: Total Output above, -NEG & +POS flush on top of casing */
+  /* Battery Top Lid on Mobile: Standalone Topology pill above, -NEG & +POS flush on casing */
   .battery-top-deck {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto auto;
@@ -1209,13 +1194,21 @@ body {
     padding: 0 12px;
   }
 
-  .top-output-bar {
+  .top-topology-pill {
     grid-column: 1 / -1;
     grid-row: 1;
-    width: 100%;
-    border-radius: 10px;
-    border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
-    padding: 9px 12px;
+    margin-bottom: 0;
+    justify-self: center;
+    padding: 5px 11px;
+    gap: 6px;
+  }
+
+  .top-topology-label {
+    font-size: 0.6rem;
+  }
+
+  .top-topology-pill strong {
+    font-size: 0.72rem;
   }
 
   .top-terminal.neg {
@@ -1230,58 +1223,96 @@ body {
     justify-self: end;
   }
 
-  .out-chip strong {
-    font-size: 0.94rem;
+  .dim-left-outer {
+    margin-right: 6px;
+  }
+
+  .dim-badge-parallel {
+    padding: 5px 8px;
+    border-radius: 10px;
+    font-size: 0.66rem;
+  }
+
+  .dim-badge-series {
+    padding: 3px 9px;
+    font-size: 0.66rem;
+  }
+
+  .dim-bottom-outer {
+    margin-top: 10px;
+  }
+
+  .bp-output-line {
+    gap: 6px;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bp-output-line .bp-spec-label {
+    font-size: 0.56rem;
+    letter-spacing: 0.03em;
+  }
+
+  .bp-output-values {
+    gap: 4px;
+  }
+
+  .bp-output-values strong {
+    font-size: 0.67rem;
   }
 
   .blueprint-canvas {
-    padding: 18px 12px 16px;
-    gap: 14px;
+    padding: 14px 8px 12px;
+    gap: 12px;
   }
 
   .blueprint-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 11px 10px 4px;
+    padding: 10px 8px 4px;
   }
 
-  .bp-spec-right {
-    justify-content: flex-start;
-  }
-
-  .schematic-shell {
-    gap: 12px 10px;
+  .below-battery-bar {
+    padding: 10px 4px 0;
   }
 
   .series-chain {
-    gap: 6px;
+    gap: 2px;
   }
 
-  .parallel-group-col {
-    padding: 7px 6px;
-    gap: 5px;
-    border-radius: 9px;
+  .series-link svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .parallel-group-col,
+  .series-ellipsis-col {
+    padding: 5px 3px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+
+  .group-tag {
+    font-size: 0.56rem;
   }
 
   .cell-visual {
-    width: 54px;
-    height: 38px;
-    border-radius: 7px;
+    width: 35px;
+    height: 28px;
+    border-radius: 6px;
+    padding: 2px;
+    gap: 1px;
   }
 
   .cell-visual svg {
-    width: 30px;
-    height: 15px;
+    width: 24px;
+    height: 12px;
   }
 
   .cell-visual-label {
-    font-size: 0.58rem;
+    font-size: 0.5rem;
   }
 
-  .dim-badge {
-    padding: 3px 8px;
-    font-size: 0.68rem;
+  .ellipsis-dots {
+    font-size: 0.85rem;
   }
 }
 

@@ -13,7 +13,22 @@
       voltage: 3.2,
       amps: 15,
     },
+    {
+      id: "lfp-3.2-6",
+      name: "LiFePO4 3.2V 6A",
+      voltage: 3.2,
+      amps: 6,
+    },
   ];
+
+  /**
+   * Watermark configuration for the Pack Wiring Layout section & PNG export.
+   * Set `enabled: false` to disable the diagonal watermark completely.
+   */
+  const WATERMARK_CONFIG = {
+    enabled: true,
+    text: "Lojitech Enterprises",
+  };
 
   const state = {
     selectedCellId: CELL_TYPES[0].id,
@@ -34,8 +49,6 @@
     targetAmps: document.getElementById("target-amps"),
     voltageError: document.getElementById("voltage-error"),
     ampsError: document.getElementById("amps-error"),
-    btnVMinus: document.getElementById("btn-v-minus"),
-    btnAMinus: document.getElementById("btn-a-minus"),
 
     resSeries: document.getElementById("res-series"),
     resSeriesSub: document.getElementById("res-series-sub"),
@@ -45,19 +58,70 @@
     resConfigCode: document.getElementById("res-config-code"),
     resTotalSub: document.getElementById("res-total-sub"),
 
-    exactBadge: document.getElementById("exact-badge"),
     outVoltage: document.getElementById("out-voltage"),
     outAmps: document.getElementById("out-amps"),
     outPower: document.getElementById("out-power"),
-    roundingBanner: document.getElementById("rounding-banner"),
 
-    diagramCaption: document.getElementById("diagram-caption"),
     packDiagram: document.getElementById("pack-diagram"),
+    layoutWatermark: document.getElementById("layout-watermark"),
+    dimLeftOuter: document.getElementById("dim-left-outer"),
+    dimBottomOuter: document.getElementById("dim-bottom-outer"),
+    dimParallelCount: document.getElementById("dim-parallel-count"),
+    dimSeriesText: document.getElementById("dim-series-text"),
     bpCellIcon: document.getElementById("bp-cell-icon"),
     bpBaseCell: document.getElementById("bp-base-cell"),
     bpTopologySummary: document.getElementById("bp-topology-summary"),
     btnDownloadLayout: document.getElementById("btn-download-layout"),
   };
+
+  function renderWatermark() {
+    if (!el.layoutWatermark) return;
+    el.layoutWatermark.innerHTML = "";
+    if (!WATERMARK_CONFIG.enabled || !WATERMARK_CONFIG.text) {
+      el.layoutWatermark.classList.add("hidden");
+      return;
+    }
+    el.layoutWatermark.classList.remove("hidden");
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+
+    const defs = document.createElementNS(ns, "defs");
+    const pattern = document.createElementNS(ns, "pattern");
+    pattern.setAttribute("id", "lojitech-wm-pattern");
+    pattern.setAttribute("patternUnits", "userSpaceOnUse");
+    pattern.setAttribute("width", "280");
+    pattern.setAttribute("height", "120");
+    pattern.setAttribute("patternTransform", "rotate(-26)");
+
+    const makeText = (x, y) => {
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", String(x));
+      t.setAttribute("y", String(y));
+      t.setAttribute("fill", "rgba(255, 255, 255, 0.055)");
+      t.setAttribute("font-family", "IBM Plex Mono, ui-monospace, monospace");
+      t.setAttribute("font-size", "13");
+      t.setAttribute("font-weight", "600");
+      t.setAttribute("letter-spacing", "0.06em");
+      t.textContent = WATERMARK_CONFIG.text;
+      return t;
+    };
+
+    pattern.appendChild(makeText(12, 38));
+    pattern.appendChild(makeText(152, 98));
+    defs.appendChild(pattern);
+
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("width", "100%");
+    rect.setAttribute("height", "100%");
+    rect.setAttribute("fill", "url(#lojitech-wm-pattern)");
+
+    svg.appendChild(defs);
+    svg.appendChild(rect);
+    el.layoutWatermark.appendChild(svg);
+  }
 
   function getSelectedCell() {
     return CELL_TYPES.find((c) => c.id === state.selectedCellId) || CELL_TYPES[0];
@@ -116,7 +180,6 @@
     const input = isVoltage ? el.targetVoltage : el.targetAmps;
     const frame = isVoltage ? el.voltageFrame : el.ampsFrame;
     const errEl = isVoltage ? el.voltageError : el.ampsError;
-    const minusBtn = isVoltage ? el.btnVMinus : el.btnAMinus;
     const minVal = isVoltage ? cell.voltage : cell.amps;
     const unit = isVoltage ? "V" : "A";
 
@@ -128,7 +191,6 @@
       errEl.textContent = "";
       if (isVoltage) state.targetVoltage = null;
       else state.targetAmps = null;
-      minusBtn.disabled = true;
       return;
     }
 
@@ -143,14 +205,12 @@
         frame.classList.remove("invalid");
         errEl.classList.add("hidden");
         errEl.textContent = "";
-        minusBtn.disabled = true;
       } else {
         frame.classList.add("invalid");
         errEl.classList.remove("hidden");
         errEl.textContent = `Min ${formatNum(minVal)} ${unit}`;
         if (isVoltage) state.targetVoltage = null;
         else state.targetAmps = null;
-        minusBtn.disabled = true;
       }
       return;
     }
@@ -160,7 +220,6 @@
     errEl.textContent = "";
     if (isVoltage) state.targetVoltage = parsed;
     else state.targetAmps = parsed;
-    minusBtn.disabled = parsed <= minVal;
   }
 
   function createCellSvg() {
@@ -242,7 +301,6 @@
 
   function renderEmptyDiagram(message) {
     el.packDiagram.innerHTML = "";
-    el.diagramCaption.textContent = "Enter target voltage and current above";
 
     const empty = document.createElement("div");
     empty.className = "blueprint-empty";
@@ -262,41 +320,14 @@
 
   function renderDiagram(calc) {
     el.packDiagram.innerHTML = "";
-    el.diagramCaption.textContent = `${calc.S} parallel group${calc.S > 1 ? "s" : ""} in series · ${calc.P} cell${calc.P > 1 ? "s" : ""} per group`;
 
-    const shell = document.createElement("div");
-    shell.className = "schematic-shell";
-
-    // Left vertical dimension line: Parallel
-    const dimLeft = document.createElement("div");
-    dimLeft.className = "dim-left";
-    const vLine = document.createElement("div");
-    vLine.className = "dim-line-vertical";
-
-    const vStemTop = document.createElement("div");
-    vStemTop.className = "dim-stem-v";
-
-    const vBadge = document.createElement("span");
-    vBadge.className = "dim-badge dim-badge-parallel";
-    vBadge.textContent = `${calc.P} Parallel`;
-
-    const vStemBot = document.createElement("div");
-    vStemBot.className = "dim-stem-v";
-
-    vLine.appendChild(vStemTop);
-    vLine.appendChild(vBadge);
-    vLine.appendChild(vStemBot);
-    dimLeft.appendChild(vLine);
-    shell.appendChild(dimLeft);
-
-    // Center matrix area (terminals sit on top of the battery enclosure)
     const matrixArea = document.createElement("div");
     matrixArea.className = "matrix-area";
 
     const seriesChain = document.createElement("div");
     seriesChain.className = "series-chain";
 
-    const sTokens = buildAxisTokens(calc.S, 7);
+    const sTokens = buildAxisTokens(calc.S, 4);
     const pTokens = buildAxisTokens(calc.P, 4);
 
     sTokens.forEach((sTok, sPos) => {
@@ -345,31 +376,7 @@
     });
 
     matrixArea.appendChild(seriesChain);
-    shell.appendChild(matrixArea);
-
-    // Bottom horizontal dimension line: Series
-    const dimBottom = document.createElement("div");
-    dimBottom.className = "dim-bottom";
-    const hLine = document.createElement("div");
-    hLine.className = "dim-line-horizontal";
-
-    const hStemLeft = document.createElement("div");
-    hStemLeft.className = "dim-stem-h";
-
-    const hBadge = document.createElement("span");
-    hBadge.className = "dim-badge dim-badge-series";
-    hBadge.textContent = `${calc.S} Series`;
-
-    const hStemRight = document.createElement("div");
-    hStemRight.className = "dim-stem-h";
-
-    hLine.appendChild(hStemLeft);
-    hLine.appendChild(hBadge);
-    hLine.appendChild(hStemRight);
-    dimBottom.appendChild(hLine);
-    shell.appendChild(dimBottom);
-
-    el.packDiagram.appendChild(shell);
+    el.packDiagram.appendChild(matrixArea);
   }
 
   function renderResults() {
@@ -387,10 +394,12 @@
       el.resSeries.textContent = String(series.count);
       el.resSeriesSub.textContent = `${series.count} × ${formatNum(cell.voltage)} V = ${formatNum(achievedV)} V`;
       el.outVoltage.textContent = `${formatNum(achievedV)} V`;
+      el.dimSeriesText.textContent = `${series.count} Series`;
     } else {
       el.resSeries.textContent = "—";
       el.resSeriesSub.textContent = "Enter target voltage";
       el.outVoltage.textContent = "— V";
+      el.dimSeriesText.textContent = "— Series";
     }
 
     if (parallel) {
@@ -398,10 +407,12 @@
       el.resParallel.textContent = String(parallel.count);
       el.resParallelSub.textContent = `${parallel.count} × ${formatNum(cell.amps)} A = ${formatNum(achievedA)} A`;
       el.outAmps.textContent = `${formatNum(achievedA)} A`;
+      el.dimParallelCount.textContent = String(parallel.count);
     } else {
       el.resParallel.textContent = "—";
       el.resParallelSub.textContent = "Enter target current";
       el.outAmps.textContent = "— A";
+      el.dimParallelCount.textContent = "—";
     }
 
     if (series && parallel) {
@@ -417,29 +428,10 @@
       el.resConfigCode.textContent = `${S}S ${P}P`;
       el.resTotalSub.textContent = `${S} series × ${P} parallel`;
       el.outPower.textContent = powerText;
-      el.bpTopologySummary.textContent = `${S}S ${P}P · ${total} cells`;
+      el.bpTopologySummary.textContent = `${S}S * ${P}P = ${total} cells`;
 
       state.lastCalc = { cell, S, P, total, achievedV, achievedA, achievedW, powerText };
       el.btnDownloadLayout.disabled = false;
-
-      if (series.wasRounded || parallel.wasRounded) {
-        el.exactBadge.textContent = "Rounded Up";
-        el.exactBadge.className = "status-pill rounded";
-        el.roundingBanner.className = "top-output-note is-rounded";
-        const parts = [];
-        if (series.wasRounded) {
-          parts.push(`${formatNum(state.targetVoltage)} V → ${formatNum(achievedV)} V`);
-        }
-        if (parallel.wasRounded) {
-          parts.push(`${formatNum(state.targetAmps)} A → ${formatNum(achievedA)} A`);
-        }
-        el.roundingBanner.textContent = `Adjusted to whole cells: ${parts.join(" · ")}`;
-      } else {
-        el.exactBadge.textContent = "Exact";
-        el.exactBadge.className = "status-pill exact";
-        el.roundingBanner.className = "top-output-note";
-        el.roundingBanner.textContent = `Matches ${formatNum(state.targetVoltage)} V · ${formatNum(state.targetAmps)} A target`;
-      }
 
       renderDiagram({ S, P });
     } else {
@@ -451,18 +443,12 @@
       el.resConfigCode.textContent = "—";
       el.resTotalSub.textContent = "Awaiting voltage & current";
       el.outPower.textContent = "— W";
-      el.exactBadge.textContent = "Waiting";
-      el.exactBadge.className = "status-pill waiting";
-      el.roundingBanner.className = "top-output-note";
 
       if (!hasV && !hasA) {
-        el.roundingBanner.textContent = "Enter desired voltage and current";
         renderEmptyDiagram("Enter your target voltage and current above to calculate cell counts and pack layout.");
       } else if (!hasV) {
-        el.roundingBanner.textContent = "Enter desired voltage to complete pack";
         renderEmptyDiagram("Enter your target voltage above to generate the pack wiring layout.");
       } else {
-        el.roundingBanner.textContent = "Enter desired current to complete pack";
         renderEmptyDiagram("Enter your target current above to generate the pack wiring layout.");
       }
     }
@@ -524,7 +510,7 @@
     if (!state.lastCalc) return;
     const { cell, S, P, total, achievedV, achievedA, powerText } = state.lastCalc;
 
-    const sTokens = buildAxisTokens(S, 7);
+    const sTokens = buildAxisTokens(S, 4);
     const pTokens = buildAxisTokens(P, 4);
 
     const colW = 86;
@@ -537,20 +523,24 @@
 
     const colH = colPadTop + pTokens.length * cellH + (pTokens.length - 1) * cellGap + colPadBottom;
     const chainW = sTokens.length * colW + (sTokens.length - 1) * arrowW;
-    const leftDimAreaW = 112;
-    const padX = 48;
+    const leftDimAreaW = 110;
+    const outerPadX = 24;
+    const casingInnerPadX = 36;
 
-    const topLidH = 86;
-    const casingTopPad = 28;
-    const bottomDimH = 54;
+    const topLidH = 66;
+    const casingTopPad = 24;
+    const casingBotPad = 24;
     const footerH = 52;
+    const bottomDimH = 42;
+    const belowBarH = 40;
 
-    const canvasW = Math.max(700, padX * 2 + leftDimAreaW + 16 + chainW);
-    const casingX = 24;
+    const casingW = Math.max(580, chainW + casingInnerPadX * 2);
+    const casingX = outerPadX + leftDimAreaW + 14;
     const casingY = topLidH;
-    const casingW = canvasW - 48;
-    const casingH = casingTopPad + colH + bottomDimH + footerH;
-    const canvasH = casingY + casingH + 22;
+    const casingH = casingTopPad + colH + casingBotPad + footerH;
+
+    const canvasW = casingX + casingW + outerPadX;
+    const canvasH = casingY + casingH + bottomDimH + belowBarH + 8;
 
     const scale = 2;
     const canvas = document.createElement("canvas");
@@ -563,18 +553,37 @@
     ctx.fillStyle = "#1a1a1a";
     ctx.fillRect(0, 0, canvasW, canvasH);
 
-    // Top-Left Negative Terminal Post
+    // Optional diagonal watermark across exported PNG
+    if (WATERMARK_CONFIG.enabled && WATERMARK_CONFIG.text) {
+      ctx.save();
+      ctx.translate(canvasW / 2, canvasH / 2);
+      ctx.rotate((-26 * Math.PI) / 180);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+      ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const span = Math.hypot(canvasW, canvasH);
+      for (let wy = -span, row = 0; wy <= span; wy += 60, row++) {
+        const offsetX = row % 2 === 0 ? 0 : 140;
+        for (let wx = -span + offsetX; wx <= span; wx += 280) {
+          ctx.fillText(WATERMARK_CONFIG.text, wx, wy);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Top-Left Negative Terminal Post (darker shade than #1a1a1a background)
     const negX = casingX + 26;
     drawRoundRect(ctx, negX + 18, casingY - 34, 24, 12, 3);
-    ctx.fillStyle = "#737373";
+    ctx.fillStyle = "#404040";
     ctx.fill();
     drawRoundRect(ctx, negX, casingY - 24, 60, 26, 7);
-    ctx.fillStyle = "#242625";
+    ctx.fillStyle = "#0a0b0b";
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.fillStyle = "#e5e5e5";
+    ctx.fillStyle = "#d4d4d4";
     ctx.font = "600 11px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -594,32 +603,39 @@
     ctx.fillStyle = "#fecaca";
     ctx.fillText("+ POS", posX + 30, casingY - 11);
 
-    // Top Center Total Output Header mounted on Casing Lid
-    const outputText = `${formatNum(achievedV)} V  ·  ${formatNum(achievedA)} A  ·  ${powerText}`;
-    ctx.font = "600 16px 'IBM Plex Mono', ui-monospace, monospace";
-    const outBoxW = Math.max(290, ctx.measureText(outputText).width + 56);
-    const outBoxX = (canvasW - outBoxW) / 2;
-    const outBoxY = 18;
-    const outBoxH = casingY - outBoxY + 2;
+    // Top Center Standalone Topology Pill (separate from casing border)
+    const topoLabel = "TOPOLOGY";
+    const topoValue = `${S}S * ${P}P = ${total} cells`;
+    ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
+    const tLabelW = ctx.measureText(topoLabel).width;
+    ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
+    const tValW = ctx.measureText(topoValue).width;
 
-    drawRoundRect(ctx, outBoxX, outBoxY, outBoxW, outBoxH, 12);
+    const pillW = tLabelW + 10 + tValW + 32;
+    const pillH = 30;
+    const pillX = casingX + (casingW - pillW) / 2;
+    const pillY = casingY - pillH - 12;
+
+    drawRoundRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
     ctx.fillStyle = "#111312";
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-    ctx.font = "400 12px 'Newsreader', Georgia, serif";
-    ctx.fillText("Total Output", canvasW / 2, outBoxY + 17);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+    ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
+    ctx.fillText(topoLabel, pillX + 16, pillY + pillH / 2 + 0.5);
 
-    ctx.fillStyle = "#4ade80";
-    ctx.font = "600 16px 'IBM Plex Mono', ui-monospace, monospace";
-    ctx.fillText(outputText, canvasW / 2, outBoxY + 41);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.fillText(topoValue, pillX + 16 + tLabelW + 10, pillY + pillH / 2 + 0.5);
 
-    // Battery Casing Interior
+    // Battery Casing Interior (translucent so diagonal watermark stays visible inside too)
     drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
-    ctx.fillStyle = "#0c0e0d";
+    ctx.fillStyle = "rgba(12, 14, 13, 0.72)";
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
     ctx.lineWidth = 1.8;
@@ -645,35 +661,43 @@
     }
     ctx.restore();
 
-    // Center schematic inside casing
-    const schematicW = leftDimAreaW + 16 + chainW;
-    const originX = (canvasW - schematicW) / 2;
-    const chainStartX = originX + leftDimAreaW + 16;
-    const matrixTopY = casingY + casingTopPad;
-    const midY = matrixTopY + colH / 2;
-
-    // Left vertical Parallel dimension line
-    const vLineX = originX + leftDimAreaW / 2;
+    // Outside Left: Parallel dimension line spanning the battery casing height (2-line pill)
+    const vLineX = outerPadX + leftDimAreaW / 2;
     ctx.strokeStyle = "rgba(74, 222, 128, 0.65)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(vLineX - 6, matrixTopY);
-    ctx.lineTo(vLineX + 6, matrixTopY);
-    ctx.moveTo(vLineX, matrixTopY);
-    ctx.lineTo(vLineX, matrixTopY + colH);
-    ctx.moveTo(vLineX - 6, matrixTopY + colH);
-    ctx.lineTo(vLineX + 6, matrixTopY + colH);
+    ctx.moveTo(vLineX - 6, casingY);
+    ctx.lineTo(vLineX + 6, casingY);
+    ctx.moveTo(vLineX, casingY);
+    ctx.lineTo(vLineX, casingY + casingH);
+    ctx.moveTo(vLineX - 6, casingY + casingH);
+    ctx.lineTo(vLineX + 6, casingY + casingH);
     ctx.stroke();
 
-    drawCanvasPill(
-      ctx,
-      vLineX,
-      midY,
-      `${P} Parallel`,
-      "#0b2618",
-      "rgba(74, 222, 128, 0.55)",
-      "#86efac"
-    );
+    const pCountStr = String(P);
+    const pLabelStr = "Parallel";
+    ctx.font = "600 12px 'IBM Plex Mono', ui-monospace, monospace";
+    const pW = Math.max(ctx.measureText(pLabelStr).width + 22, 74);
+    const pH = 38;
+    const pMidY = casingY + casingH / 2;
+    drawRoundRect(ctx, vLineX - pW / 2, pMidY - pH / 2, pW, pH, 12);
+    ctx.fillStyle = "#0b2618";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(74, 222, 128, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#86efac";
+    ctx.font = "600 12px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.fillText(pCountStr, vLineX, pMidY - 7);
+    ctx.fillText(pLabelStr, vLineX, pMidY + 8);
+
+    // Center cell matrix inside casing
+    const chainStartX = casingX + (casingW - chainW) / 2;
+    const matrixTopY = casingY + casingTopPad;
+    const midY = matrixTopY + colH / 2;
 
     // Series columns
     let cursorX = chainStartX;
@@ -755,30 +779,7 @@
       cursorX += colW;
     });
 
-    // Bottom horizontal Series dimension line
-    const hLineY = matrixTopY + colH + 26;
-    ctx.strokeStyle = "rgba(145, 190, 235, 0.65)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(chainStartX, hLineY - 6);
-    ctx.lineTo(chainStartX, hLineY + 6);
-    ctx.moveTo(chainStartX, hLineY);
-    ctx.lineTo(chainStartX + chainW, hLineY);
-    ctx.moveTo(chainStartX + chainW, hLineY - 6);
-    ctx.lineTo(chainStartX + chainW, hLineY + 6);
-    ctx.stroke();
-
-    drawCanvasPill(
-      ctx,
-      chainStartX + chainW / 2,
-      hLineY,
-      `${S} Series`,
-      "#182430",
-      "rgba(145, 190, 235, 0.5)",
-      "#c7e0f7"
-    );
-
-    // Bottom Casing Spec Footer (Cell Icon + Base Cell | Topology Summary)
+    // Bottom Casing Spec Footer: TOTAL OUTPUT inside the battery casing
     const footerTopY = casingY + casingH - footerH;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
     ctx.lineWidth = 1;
@@ -790,27 +791,51 @@
     const textY = footerTopY + 26;
     ctx.textBaseline = "middle";
 
-    // Left: Mini Cell Icon + BASE CELL
-    drawCanvasCellIcon(ctx, casingX + 42, textY - 7);
+    // Single-line TOTAL OUTPUT inside battery casing footer
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
     ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
-    ctx.fillText("BASE CELL", casingX + 68, textY);
+    ctx.fillText("TOTAL OUTPUT", casingX + 24, textY);
+    const outLblW = ctx.measureText("TOTAL OUTPUT").width;
+    const outSummary = `${formatNum(achievedV)} V · ${formatNum(achievedA)} A · ${powerText}`;
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "600 13.5px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.fillText(outSummary, casingX + 24 + outLblW + 12, textY);
+
+    // Outside Bottom: Series dimension line spanning the battery casing width
+    const hLineY = casingY + casingH + 22;
+    ctx.strokeStyle = "rgba(145, 190, 235, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(casingX, hLineY - 6);
+    ctx.lineTo(casingX, hLineY + 6);
+    ctx.moveTo(casingX, hLineY);
+    ctx.lineTo(casingX + casingW, hLineY);
+    ctx.moveTo(casingX + casingW, hLineY - 6);
+    ctx.lineTo(casingX + casingW, hLineY + 6);
+    ctx.stroke();
+
+    drawCanvasPill(
+      ctx,
+      casingX + casingW / 2,
+      hLineY,
+      `${S} Series`,
+      "#182430",
+      "rgba(145, 190, 235, 0.5)",
+      "#c7e0f7"
+    );
+
+    // Below Series Line: Mini Green Cell Icon + BASE CELL
+    const belowY = casingY + casingH + bottomDimH + 18;
+    drawCanvasCellIcon(ctx, casingX + 22, belowY - 7);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
+    ctx.fillText("BASE CELL", casingX + 48, belowY);
     const labelW = ctx.measureText("BASE CELL").width;
     ctx.fillStyle = "#ffffff";
     ctx.font = "500 12.5px 'IBM Plex Mono', ui-monospace, monospace";
-    ctx.fillText(`${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`, casingX + 68 + labelW + 10, textY);
-
-    // Right: TOPOLOGY summary
-    const topoText = `${S}S ${P}P · ${total} cells`;
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "500 12.5px 'IBM Plex Mono', ui-monospace, monospace";
-    ctx.fillText(topoText, casingX + casingW - 24, textY);
-    const topoW = ctx.measureText(topoText).width;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
-    ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
-    ctx.fillText("TOPOLOGY", casingX + casingW - 24 - topoW - 10, textY);
+    ctx.fillText(`${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`, casingX + 48 + labelW + 10, belowY);
 
     const filename = `battery-pack-${S}S-${P}P.png`;
     if (canvas.toBlob) {
@@ -864,30 +889,10 @@
     renderResults();
   });
 
-  document.querySelectorAll(".step-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const cell = getSelectedCell();
-      const isVoltage = btn.dataset.target === "target-voltage";
-      const input = isVoltage ? el.targetVoltage : el.targetAmps;
-      const minVal = isVoltage ? cell.voltage : cell.amps;
-      const delta = parseFloat(btn.dataset.delta);
-
-      if (input.value.trim() === "") {
-        input.value = String(minVal);
-      } else {
-        const current = parseFloat(input.value) || minVal;
-        const next = Math.max(minVal, Number((current + delta).toFixed(2)));
-        input.value = String(next);
-      }
-
-      validateField(isVoltage ? "voltage" : "amps", true);
-      renderResults();
-    });
-  });
-
   el.btnDownloadLayout.addEventListener("click", exportLayoutPng);
 
   // Initial Render (starts blank)
+  renderWatermark();
   el.bpCellIcon.appendChild(createCellSvg());
   renderCellMeta();
   validateField("voltage", false);

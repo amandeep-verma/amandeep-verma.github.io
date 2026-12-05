@@ -53,9 +53,6 @@
             <label class="control-label" for="cell-select">Cell Type</label>
             <div class="select-wrap">
               <select id="cell-select" class="select-input"></select>
-              <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <polyline points="4 6 8 10 12 6" />
-              </svg>
             </div>
           </div>
 
@@ -65,7 +62,6 @@
               <span class="min-tag" id="min-voltage-hint">≥ 3.2 V</span>
             </div>
             <div class="stepper-box" id="voltage-frame">
-              <button type="button" class="step-btn" id="btn-v-minus" data-target="target-voltage" data-delta="-1" aria-label="Decrease voltage">−</button>
               <div class="input-core">
                 <input
                   id="target-voltage"
@@ -79,7 +75,6 @@
                 />
                 <span class="unit-suffix">V</span>
               </div>
-              <button type="button" class="step-btn" id="btn-v-plus" data-target="target-voltage" data-delta="1" aria-label="Increase voltage">+</button>
             </div>
             <p class="field-error hidden" id="voltage-error" role="alert"></p>
           </div>
@@ -90,7 +85,6 @@
               <span class="min-tag" id="min-amps-hint">≥ 15 A</span>
             </div>
             <div class="stepper-box" id="amps-frame">
-              <button type="button" class="step-btn" id="btn-a-minus" data-target="target-amps" data-delta="-5" aria-label="Decrease current">−</button>
               <div class="input-core">
                 <input
                   id="target-amps"
@@ -104,7 +98,6 @@
                 />
                 <span class="unit-suffix">A</span>
               </div>
-              <button type="button" class="step-btn" id="btn-a-plus" data-target="target-amps" data-delta="5" aria-label="Increase current">+</button>
             </div>
             <p class="field-error hidden" id="amps-error" role="alert"></p>
           </div>
@@ -197,13 +190,11 @@
         </article>
       </section>
 
-      <!-- BATTERY ENCLOSURE: TOP TERMINALS + TOTAL OUTPUT + TOPOLOGY + BASE CELL -->
+      <!-- BATTERY ENCLOSURE: TOP TERMINALS + TOPOLOGY + CELLS + OUTPUT + BASE CELL -->
       <section class="blueprint-panel" aria-label="Pack Wiring Layout">
+        <div id="layout-watermark" class="layout-watermark" aria-hidden="true"></div>
         <div class="blueprint-header">
-          <div>
-            <h2>Pack Wiring Layout</h2>
-            <p class="blueprint-sub" id="diagram-caption">Enter target voltage and current above</p>
-          </div>
+          <h2>Pack Wiring Layout</h2>
           <div class="blueprint-actions">
             <div class="legend" aria-hidden="true">
               <span class="legend-item"><i class="dot dot-parallel"></i>Parallel group</span>
@@ -220,28 +211,18 @@
           </div>
         </div>
 
-        <!-- Physical Battery Pack Container -->
+        <!-- Physical Battery Pack Container with External Dimension Lines -->
         <div class="battery-enclosure">
-          <!-- Top Battery Lid: Negative Terminal | Total Output | Positive Terminal -->
+          <!-- Top Battery Lid: -NEG | Standalone Topology Pill | +POS -->
           <div class="battery-top-deck">
             <div class="top-terminal neg" aria-label="Negative Battery Terminal">
               <span class="terminal-post"></span>
               <span class="terminal-collar">− NEG</span>
             </div>
 
-            <div class="top-output-bar" aria-live="polite">
-              <div class="top-output-head">
-                <span class="top-output-label">Total Output</span>
-                <span id="exact-badge" class="status-pill waiting">Waiting</span>
-              </div>
-              <div class="top-output-values">
-                <span class="out-chip"><strong id="out-voltage">— V</strong></span>
-                <span class="out-sep" aria-hidden="true">·</span>
-                <span class="out-chip"><strong id="out-amps">— A</strong></span>
-                <span class="out-sep" aria-hidden="true">·</span>
-                <span class="out-chip out-power-chip"><strong id="out-power">— W</strong></span>
-              </div>
-              <p class="top-output-note" id="rounding-banner">Enter desired voltage and current</p>
+            <div class="top-topology-pill" aria-live="polite">
+              <span class="top-topology-label">Topology</span>
+              <strong id="bp-topology-summary">Awaiting target</strong>
             </div>
 
             <div class="top-terminal pos" aria-label="Positive Battery Terminal">
@@ -250,7 +231,19 @@
             </div>
           </div>
 
-          <!-- Casing Interior: Blueprint Schematic -->
+          <!-- Outside Left: Parallel Dimension Line -->
+          <div id="dim-left-outer" class="dim-left-outer" aria-hidden="true">
+            <div class="dim-line-vertical">
+              <div class="dim-stem-v"></div>
+              <span class="dim-badge dim-badge-parallel" id="dim-parallel-text">
+                <strong id="dim-parallel-count">—</strong>
+                <span>Parallel</span>
+              </span>
+              <div class="dim-stem-v"></div>
+            </div>
+          </div>
+
+          <!-- Casing Interior: Cell Topology + Total Output Footer -->
           <div class="blueprint-canvas">
             <span class="corner-mark tl" aria-hidden="true"></span>
             <span class="corner-mark tr" aria-hidden="true"></span>
@@ -261,16 +254,35 @@
               <div id="pack-diagram" class="pack-diagram" aria-live="polite"></div>
             </div>
 
-            <div id="blueprint-footer" class="blueprint-footer">
-              <div class="bp-spec">
-                <span id="bp-cell-icon" class="bp-cell-icon" aria-hidden="true"></span>
-                <span class="bp-spec-label">Base Cell</span>
-                <strong id="bp-base-cell">3.2 V · 15 A</strong>
+            <div id="blueprint-footer" class="blueprint-footer" aria-live="polite">
+              <div class="bp-output-line">
+                <span class="bp-spec-label">Total Output</span>
+                <div class="bp-output-values">
+                  <strong id="out-voltage">— V</strong>
+                  <span class="out-sep" aria-hidden="true">·</span>
+                  <strong id="out-amps">— A</strong>
+                  <span class="out-sep" aria-hidden="true">·</span>
+                  <strong class="out-power-val" id="out-power">— W</strong>
+                </div>
               </div>
-              <div class="bp-spec bp-spec-right">
-                <span class="bp-spec-label">Topology</span>
-                <strong id="bp-topology-summary">Awaiting target</strong>
-              </div>
+            </div>
+          </div>
+
+          <!-- Outside Bottom: Series Dimension Line -->
+          <div id="dim-bottom-outer" class="dim-bottom-outer" aria-hidden="true">
+            <div class="dim-line-horizontal">
+              <div class="dim-stem-h"></div>
+              <span class="dim-badge dim-badge-series" id="dim-series-text">— Series</span>
+              <div class="dim-stem-h"></div>
+            </div>
+          </div>
+
+          <!-- Base Cell Bar below the Battery Container -->
+          <div class="below-battery-bar">
+            <div class="bp-spec">
+              <span id="bp-cell-icon" class="bp-cell-icon" aria-hidden="true"></span>
+              <span class="bp-spec-label">Base Cell</span>
+              <strong id="bp-base-cell">3.2 V · 15 A</strong>
             </div>
           </div>
         </div>
