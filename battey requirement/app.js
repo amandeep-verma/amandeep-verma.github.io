@@ -65,7 +65,6 @@
 
     packDiagram: document.getElementById("pack-diagram"),
     layoutWatermark: document.getElementById("layout-watermark"),
-    canvasWatermark: document.getElementById("canvas-watermark"),
     dimLeftOuter: document.getElementById("dim-left-outer"),
     dimBottomOuter: document.getElementById("dim-bottom-outer"),
     dimParallelCount: document.getElementById("dim-parallel-count"),
@@ -76,14 +75,14 @@
     btnDownloadLayout: document.getElementById("btn-download-layout"),
   };
 
-  function populateWatermarkContainer(container, patternId) {
-    if (!container) return;
-    container.innerHTML = "";
+  function renderWatermark() {
+    if (!el.layoutWatermark) return;
+    el.layoutWatermark.innerHTML = "";
     if (!WATERMARK_CONFIG.enabled || !WATERMARK_CONFIG.text) {
-      container.classList.add("hidden");
+      el.layoutWatermark.classList.add("hidden");
       return;
     }
-    container.classList.remove("hidden");
+    el.layoutWatermark.classList.remove("hidden");
 
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
@@ -92,7 +91,7 @@
 
     const defs = document.createElementNS(ns, "defs");
     const pattern = document.createElementNS(ns, "pattern");
-    pattern.setAttribute("id", patternId);
+    pattern.setAttribute("id", "lojitech-wm-pattern");
     pattern.setAttribute("patternUnits", "userSpaceOnUse");
     pattern.setAttribute("width", "280");
     pattern.setAttribute("height", "120");
@@ -118,16 +117,11 @@
     const rect = document.createElementNS(ns, "rect");
     rect.setAttribute("width", "100%");
     rect.setAttribute("height", "100%");
-    rect.setAttribute("fill", `url(#${patternId})`);
+    rect.setAttribute("fill", "url(#lojitech-wm-pattern)");
 
     svg.appendChild(defs);
     svg.appendChild(rect);
-    container.appendChild(svg);
-  }
-
-  function renderWatermark() {
-    populateWatermarkContainer(el.layoutWatermark, "lojitech-wm-outer");
-    populateWatermarkContainer(el.canvasWatermark, "lojitech-wm-inner");
+    el.layoutWatermark.appendChild(svg);
   }
 
   function getSelectedCell() {
@@ -513,24 +507,6 @@
     ctx.fill();
   }
 
-  function drawCanvasWatermark(ctx, centerX, centerY, span) {
-    if (!WATERMARK_CONFIG.enabled || !WATERMARK_CONFIG.text) return;
-    ctx.save();
-    ctx.translate(centerX, centerY);
-    ctx.rotate((-26 * Math.PI) / 180);
-    ctx.fillStyle = `rgba(255, 255, 255, ${WATERMARK_CONFIG.opacity})`;
-    ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    for (let wy = -span, row = 0; wy <= span; wy += 60, row++) {
-      const offsetX = row % 2 === 0 ? 0 : 140;
-      for (let wx = -span + offsetX; wx <= span; wx += 280) {
-        ctx.fillText(WATERMARK_CONFIG.text, wx, wy);
-      }
-    }
-    ctx.restore();
-  }
-
   function exportLayoutPng() {
     if (!state.lastCalc) return;
     const { cell, S, P, total, achievedV, achievedA, energyText } = state.lastCalc;
@@ -578,8 +554,24 @@
     ctx.fillStyle = "#1a1a1a";
     ctx.fillRect(0, 0, canvasW, canvasH);
 
-    // Diagonal watermark across outer showcase panel
-    drawCanvasWatermark(ctx, canvasW / 2, canvasH / 2, Math.hypot(canvasW, canvasH));
+    // Optional diagonal watermark across exported PNG
+    if (WATERMARK_CONFIG.enabled && WATERMARK_CONFIG.text) {
+      ctx.save();
+      ctx.translate(canvasW / 2, canvasH / 2);
+      ctx.rotate((-26 * Math.PI) / 180);
+      ctx.fillStyle = `rgba(255, 255, 255, ${WATERMARK_CONFIG.opacity})`;
+      ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const span = Math.hypot(canvasW, canvasH);
+      for (let wy = -span, row = 0; wy <= span; wy += 60, row++) {
+        const offsetX = row % 2 === 0 ? 0 : 140;
+        for (let wx = -span + offsetX; wx <= span; wx += 280) {
+          ctx.fillText(WATERMARK_CONFIG.text, wx, wy);
+        }
+      }
+      ctx.restore();
+    }
 
     // Top-Left Negative Terminal Post (darker shade than #1a1a1a background)
     const negX = casingX + 26;
@@ -642,15 +634,15 @@
     ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.fillText(topoValue, pillX + 16 + tLabelW + 10, pillY + pillH / 2 + 0.5);
 
-    // Battery Casing Interior
+    // Battery Casing Interior (translucent so diagonal watermark stays visible inside too)
     drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
-    ctx.fillStyle = "#0c0e0d";
+    ctx.fillStyle = "rgba(12, 14, 13, 0.72)";
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // Clip CAD grid + full-brightness watermark inside battery casing
+    // Clip CAD grid inside battery casing
     ctx.save();
     drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
     ctx.clip();
@@ -668,7 +660,6 @@
       ctx.lineTo(casingX + casingW, gy);
       ctx.stroke();
     }
-    drawCanvasWatermark(ctx, canvasW / 2, canvasH / 2, Math.hypot(canvasW, canvasH));
     ctx.restore();
 
     // Outside Left: Parallel dimension line spanning the battery casing height (2-line pill)

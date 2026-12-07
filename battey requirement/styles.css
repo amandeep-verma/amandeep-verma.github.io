@@ -715,10 +715,9 @@ body {
   grid-column: 2;
   grid-row: 2;
   position: relative;
-  overflow: hidden;
   border-radius: var(--radius-md);
   border: 1.5px solid rgba(255, 255, 255, 0.18);
-  background-color: var(--case-interior);
+  background-color: rgba(12, 14, 13, 0.72);
   background-image:
     linear-gradient(rgba(145, 190, 235, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(145, 190, 235, 0.045) 1px, transparent 1px);
@@ -731,8 +730,6 @@ body {
 }
 
 .blueprint-scroll {
-  position: relative;
-  z-index: 2;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
@@ -740,8 +737,6 @@ body {
 }
 
 .blueprint-footer {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
