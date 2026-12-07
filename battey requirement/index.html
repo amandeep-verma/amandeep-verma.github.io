@@ -81,8 +81,8 @@
 
           <div class="control-item control-numeric">
             <div class="control-label-row">
-              <label class="control-label" for="target-amps">Target Current</label>
-              <span class="min-tag" id="min-amps-hint">≥ 15 A</span>
+              <label class="control-label" for="target-amps">Target Capacity</label>
+              <span class="min-tag" id="min-amps-hint">≥ 15 Ah</span>
             </div>
             <div class="stepper-box" id="amps-frame">
               <div class="input-core">
@@ -96,7 +96,7 @@
                   placeholder="e.g. 60"
                   class="num-input"
                 />
-                <span class="unit-suffix">A</span>
+                <span class="unit-suffix">Ah</span>
               </div>
             </div>
             <p class="field-error hidden" id="amps-error" role="alert"></p>
@@ -145,7 +145,7 @@
               <text x="42" y="61" fill="rgba(255,255,255,0.38)" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13" font-weight="700">−</text>
               <text x="195" y="61" fill="rgba(255,255,255,0.72)" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="14" font-weight="700">+</text>
               <text x="121" y="53" text-anchor="middle" fill="rgba(255,255,255,0.95)" font-family="DM Sans, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em">LITHIUM CELL</text>
-              <text id="hero-cell-spec-text" x="121" y="69" text-anchor="middle" fill="rgba(187,247,208,0.95)" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">3.2V · 15A</text>
+              <text id="hero-cell-spec-text" x="121" y="69" text-anchor="middle" fill="rgba(187,247,208,0.95)" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" font-weight="600">3.2V · 15Ah</text>
             </g>
           </svg>
         </div>
@@ -174,7 +174,7 @@
             <strong id="res-parallel">—</strong>
             <span>cells</span>
           </div>
-          <p class="metric-sub" id="res-parallel-sub">Enter target current</p>
+          <p class="metric-sub" id="res-parallel-sub">Enter target capacity</p>
         </article>
 
         <article class="metric-card accent-total">
@@ -186,7 +186,7 @@
             <strong id="res-total">—</strong>
             <span>cells</span>
           </div>
-          <p class="metric-sub" id="res-total-sub">Awaiting voltage &amp; current</p>
+          <p class="metric-sub" id="res-total-sub">Awaiting voltage &amp; capacity</p>
         </article>
       </section>
 
@@ -245,6 +245,7 @@
 
           <!-- Casing Interior: Cell Topology + Total Output Footer -->
           <div class="blueprint-canvas">
+            <div id="canvas-watermark" class="layout-watermark" aria-hidden="true"></div>
             <span class="corner-mark tl" aria-hidden="true"></span>
             <span class="corner-mark tr" aria-hidden="true"></span>
             <span class="corner-mark bl" aria-hidden="true"></span>
@@ -260,9 +261,9 @@
                 <div class="bp-output-values">
                   <strong id="out-voltage">— V</strong>
                   <span class="out-sep" aria-hidden="true">·</span>
-                  <strong id="out-amps">— A</strong>
+                  <strong id="out-amps">— Ah</strong>
                   <span class="out-sep" aria-hidden="true">·</span>
-                  <strong class="out-power-val" id="out-power">— W</strong>
+                  <strong class="out-power-val" id="out-power">— Wh</strong>
                 </div>
               </div>
             </div>
@@ -282,7 +283,7 @@
             <div class="bp-spec">
               <span id="bp-cell-icon" class="bp-cell-icon" aria-hidden="true"></span>
               <span class="bp-spec-label">Base Cell</span>
-              <strong id="bp-base-cell">3.2 V · 15 A</strong>
+              <strong id="bp-base-cell">3.2 V · 15 Ah</strong>
             </div>
           </div>
         </div>

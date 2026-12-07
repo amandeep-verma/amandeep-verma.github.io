@@ -9,13 +9,13 @@
   const CELL_TYPES = [
     {
       id: "lfp-3.2-15",
-      name: "LiFePO4 3.2V 15A",
+      name: "LiFePO4 3.2V 15Ah",
       voltage: 3.2,
       amps: 15,
     },
     {
       id: "lfp-3.2-6",
-      name: "LiFePO4 3.2V 6A",
+      name: "LiFePO4 3.2V 6Ah",
       voltage: 3.2,
       amps: 6,
     },
@@ -28,6 +28,7 @@
   const WATERMARK_CONFIG = {
     enabled: true,
     text: "Lojitech Enterprises",
+    opacity: 0.105,
   };
 
   const state = {
@@ -64,6 +65,7 @@
 
     packDiagram: document.getElementById("pack-diagram"),
     layoutWatermark: document.getElementById("layout-watermark"),
+    canvasWatermark: document.getElementById("canvas-watermark"),
     dimLeftOuter: document.getElementById("dim-left-outer"),
     dimBottomOuter: document.getElementById("dim-bottom-outer"),
     dimParallelCount: document.getElementById("dim-parallel-count"),
@@ -74,14 +76,14 @@
     btnDownloadLayout: document.getElementById("btn-download-layout"),
   };
 
-  function renderWatermark() {
-    if (!el.layoutWatermark) return;
-    el.layoutWatermark.innerHTML = "";
+  function populateWatermarkContainer(container, patternId) {
+    if (!container) return;
+    container.innerHTML = "";
     if (!WATERMARK_CONFIG.enabled || !WATERMARK_CONFIG.text) {
-      el.layoutWatermark.classList.add("hidden");
+      container.classList.add("hidden");
       return;
     }
-    el.layoutWatermark.classList.remove("hidden");
+    container.classList.remove("hidden");
 
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
@@ -90,7 +92,7 @@
 
     const defs = document.createElementNS(ns, "defs");
     const pattern = document.createElementNS(ns, "pattern");
-    pattern.setAttribute("id", "lojitech-wm-pattern");
+    pattern.setAttribute("id", patternId);
     pattern.setAttribute("patternUnits", "userSpaceOnUse");
     pattern.setAttribute("width", "280");
     pattern.setAttribute("height", "120");
@@ -100,7 +102,7 @@
       const t = document.createElementNS(ns, "text");
       t.setAttribute("x", String(x));
       t.setAttribute("y", String(y));
-      t.setAttribute("fill", "rgba(255, 255, 255, 0.055)");
+      t.setAttribute("fill", `rgba(255, 255, 255, ${WATERMARK_CONFIG.opacity})`);
       t.setAttribute("font-family", "IBM Plex Mono, ui-monospace, monospace");
       t.setAttribute("font-size", "13");
       t.setAttribute("font-weight", "600");
@@ -116,11 +118,16 @@
     const rect = document.createElementNS(ns, "rect");
     rect.setAttribute("width", "100%");
     rect.setAttribute("height", "100%");
-    rect.setAttribute("fill", "url(#lojitech-wm-pattern)");
+    rect.setAttribute("fill", `url(#${patternId})`);
 
     svg.appendChild(defs);
     svg.appendChild(rect);
-    el.layoutWatermark.appendChild(svg);
+    container.appendChild(svg);
+  }
+
+  function renderWatermark() {
+    populateWatermarkContainer(el.layoutWatermark, "lojitech-wm-outer");
+    populateWatermarkContainer(el.canvasWatermark, "lojitech-wm-inner");
   }
 
   function getSelectedCell() {
@@ -132,8 +139,8 @@
     return Number(value.toFixed(maxDecimals)).toString();
   }
 
-  function formatPower(watts) {
-    return watts >= 1000 ? `${formatNum(watts / 1000, 2)} kW` : `${formatNum(watts)} W`;
+  function formatEnergy(wattHours) {
+    return wattHours >= 1000 ? `${formatNum(wattHours / 1000, 2)} kWh` : `${formatNum(wattHours)} Wh`;
   }
 
   /**
@@ -164,14 +171,14 @@
     el.cellSelect.disabled = CELL_TYPES.length <= 1;
 
     if (el.heroCellSpecText) {
-      el.heroCellSpecText.textContent = `${formatNum(cell.voltage)}V · ${formatNum(cell.amps)}A`;
+      el.heroCellSpecText.textContent = `${formatNum(cell.voltage)}V · ${formatNum(cell.amps)}Ah`;
     }
 
     el.targetVoltage.min = String(cell.voltage);
     el.targetAmps.min = String(cell.amps);
     el.minVoltageHint.textContent = `≥ ${formatNum(cell.voltage)} V`;
-    el.minAmpsHint.textContent = `≥ ${formatNum(cell.amps)} A`;
-    el.bpBaseCell.textContent = `${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`;
+    el.minAmpsHint.textContent = `≥ ${formatNum(cell.amps)} Ah`;
+    el.bpBaseCell.textContent = `${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} Ah`;
   }
 
   function validateField(kind, commitClamp = false) {
@@ -181,7 +188,7 @@
     const frame = isVoltage ? el.voltageFrame : el.ampsFrame;
     const errEl = isVoltage ? el.voltageError : el.ampsError;
     const minVal = isVoltage ? cell.voltage : cell.amps;
-    const unit = isVoltage ? "V" : "A";
+    const unit = isVoltage ? "V" : "Ah";
 
     const rawText = input.value.trim();
 
@@ -387,7 +394,7 @@
     const series = hasV ? ceilWithTolerance(state.targetVoltage, cell.voltage) : null;
     const parallel = hasA ? ceilWithTolerance(state.targetAmps, cell.amps) : null;
 
-    el.bpBaseCell.textContent = `${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`;
+    el.bpBaseCell.textContent = `${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} Ah`;
 
     if (series) {
       const achievedV = series.count * cell.voltage;
@@ -405,13 +412,13 @@
     if (parallel) {
       const achievedA = parallel.count * cell.amps;
       el.resParallel.textContent = String(parallel.count);
-      el.resParallelSub.textContent = `${parallel.count} × ${formatNum(cell.amps)} A = ${formatNum(achievedA)} A`;
-      el.outAmps.textContent = `${formatNum(achievedA)} A`;
+      el.resParallelSub.textContent = `${parallel.count} × ${formatNum(cell.amps)} Ah = ${formatNum(achievedA)} Ah`;
+      el.outAmps.textContent = `${formatNum(achievedA)} Ah`;
       el.dimParallelCount.textContent = String(parallel.count);
     } else {
       el.resParallel.textContent = "—";
-      el.resParallelSub.textContent = "Enter target current";
-      el.outAmps.textContent = "— A";
+      el.resParallelSub.textContent = "Enter target capacity";
+      el.outAmps.textContent = "— Ah";
       el.dimParallelCount.textContent = "—";
     }
 
@@ -421,16 +428,16 @@
       const total = S * P;
       const achievedV = S * cell.voltage;
       const achievedA = P * cell.amps;
-      const achievedW = achievedV * achievedA;
-      const powerText = formatPower(achievedW);
+      const achievedWh = achievedV * achievedA;
+      const energyText = formatEnergy(achievedWh);
 
       el.resTotal.textContent = String(total);
       el.resConfigCode.textContent = `${S}S ${P}P`;
       el.resTotalSub.textContent = `${S} series × ${P} parallel`;
-      el.outPower.textContent = powerText;
+      el.outPower.textContent = energyText;
       el.bpTopologySummary.textContent = `${S}S * ${P}P = ${total} cells`;
 
-      state.lastCalc = { cell, S, P, total, achievedV, achievedA, achievedW, powerText };
+      state.lastCalc = { cell, S, P, total, achievedV, achievedA, energyText };
       el.btnDownloadLayout.disabled = false;
 
       renderDiagram({ S, P });
@@ -441,15 +448,15 @@
 
       el.resTotal.textContent = "—";
       el.resConfigCode.textContent = "—";
-      el.resTotalSub.textContent = "Awaiting voltage & current";
-      el.outPower.textContent = "— W";
+      el.resTotalSub.textContent = "Awaiting voltage & capacity";
+      el.outPower.textContent = "— Wh";
 
       if (!hasV && !hasA) {
-        renderEmptyDiagram("Enter your target voltage and current above to calculate cell counts and pack layout.");
+        renderEmptyDiagram("Enter your target voltage and capacity above to calculate cell counts and pack layout.");
       } else if (!hasV) {
         renderEmptyDiagram("Enter your target voltage above to generate the pack wiring layout.");
       } else {
-        renderEmptyDiagram("Enter your target current above to generate the pack wiring layout.");
+        renderEmptyDiagram("Enter your target capacity above to generate the pack wiring layout.");
       }
     }
   }
@@ -506,9 +513,27 @@
     ctx.fill();
   }
 
+  function drawCanvasWatermark(ctx, centerX, centerY, span) {
+    if (!WATERMARK_CONFIG.enabled || !WATERMARK_CONFIG.text) return;
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate((-26 * Math.PI) / 180);
+    ctx.fillStyle = `rgba(255, 255, 255, ${WATERMARK_CONFIG.opacity})`;
+    ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (let wy = -span, row = 0; wy <= span; wy += 60, row++) {
+      const offsetX = row % 2 === 0 ? 0 : 140;
+      for (let wx = -span + offsetX; wx <= span; wx += 280) {
+        ctx.fillText(WATERMARK_CONFIG.text, wx, wy);
+      }
+    }
+    ctx.restore();
+  }
+
   function exportLayoutPng() {
     if (!state.lastCalc) return;
-    const { cell, S, P, total, achievedV, achievedA, powerText } = state.lastCalc;
+    const { cell, S, P, total, achievedV, achievedA, energyText } = state.lastCalc;
 
     const sTokens = buildAxisTokens(S, 4);
     const pTokens = buildAxisTokens(P, 4);
@@ -553,24 +578,8 @@
     ctx.fillStyle = "#1a1a1a";
     ctx.fillRect(0, 0, canvasW, canvasH);
 
-    // Optional diagonal watermark across exported PNG
-    if (WATERMARK_CONFIG.enabled && WATERMARK_CONFIG.text) {
-      ctx.save();
-      ctx.translate(canvasW / 2, canvasH / 2);
-      ctx.rotate((-26 * Math.PI) / 180);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
-      ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      const span = Math.hypot(canvasW, canvasH);
-      for (let wy = -span, row = 0; wy <= span; wy += 60, row++) {
-        const offsetX = row % 2 === 0 ? 0 : 140;
-        for (let wx = -span + offsetX; wx <= span; wx += 280) {
-          ctx.fillText(WATERMARK_CONFIG.text, wx, wy);
-        }
-      }
-      ctx.restore();
-    }
+    // Diagonal watermark across outer showcase panel
+    drawCanvasWatermark(ctx, canvasW / 2, canvasH / 2, Math.hypot(canvasW, canvasH));
 
     // Top-Left Negative Terminal Post (darker shade than #1a1a1a background)
     const negX = casingX + 26;
@@ -633,15 +642,15 @@
     ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.fillText(topoValue, pillX + 16 + tLabelW + 10, pillY + pillH / 2 + 0.5);
 
-    // Battery Casing Interior (translucent so diagonal watermark stays visible inside too)
+    // Battery Casing Interior
     drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
-    ctx.fillStyle = "rgba(12, 14, 13, 0.72)";
+    ctx.fillStyle = "#0c0e0d";
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // Clip CAD grid inside battery casing
+    // Clip CAD grid + full-brightness watermark inside battery casing
     ctx.save();
     drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
     ctx.clip();
@@ -659,6 +668,7 @@
       ctx.lineTo(casingX + casingW, gy);
       ctx.stroke();
     }
+    drawCanvasWatermark(ctx, canvasW / 2, canvasH / 2, Math.hypot(canvasW, canvasH));
     ctx.restore();
 
     // Outside Left: Parallel dimension line spanning the battery casing height (2-line pill)
@@ -797,7 +807,7 @@
     ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
     ctx.fillText("TOTAL OUTPUT", casingX + 24, textY);
     const outLblW = ctx.measureText("TOTAL OUTPUT").width;
-    const outSummary = `${formatNum(achievedV)} V · ${formatNum(achievedA)} A · ${powerText}`;
+    const outSummary = `${formatNum(achievedV)} V · ${formatNum(achievedA)} Ah · ${energyText}`;
     ctx.fillStyle = "#4ade80";
     ctx.font = "600 13.5px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.fillText(outSummary, casingX + 24 + outLblW + 12, textY);
@@ -835,7 +845,7 @@
     const labelW = ctx.measureText("BASE CELL").width;
     ctx.fillStyle = "#ffffff";
     ctx.font = "500 12.5px 'IBM Plex Mono', ui-monospace, monospace";
-    ctx.fillText(`${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} A`, casingX + 48 + labelW + 10, belowY);
+    ctx.fillText(`${formatNum(cell.voltage)} V · ${formatNum(cell.amps)} Ah`, casingX + 48 + labelW + 10, belowY);
 
     const filename = `battery-pack-${S}S-${P}P.png`;
     if (canvas.toBlob) {
