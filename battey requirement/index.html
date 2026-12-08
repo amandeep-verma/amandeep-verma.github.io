@@ -213,10 +213,11 @@
 
         <!-- Physical Battery Pack Container with External Dimension Lines -->
         <div class="battery-enclosure">
-          <!-- Top Battery Lid: -NEG | Standalone Topology Pill | +POS -->
+          <!-- Top Battery Lid: -NEG Stud | Standalone Topology Pill | +POS Stud -->
           <div class="battery-top-deck">
             <div class="top-terminal neg" aria-label="Negative Battery Terminal">
-              <span class="terminal-post"></span>
+              <span class="terminal-stud"></span>
+              <span class="terminal-nut"></span>
               <span class="terminal-collar">− NEG</span>
             </div>
 
@@ -226,7 +227,8 @@
             </div>
 
             <div class="top-terminal pos" aria-label="Positive Battery Terminal">
-              <span class="terminal-post"></span>
+              <span class="terminal-stud"></span>
+              <span class="terminal-nut"></span>
               <span class="terminal-collar">+ POS</span>
             </div>
           </div>
@@ -243,26 +245,38 @@
             </div>
           </div>
 
-          <!-- Casing Interior: Cell Topology + Total Output Footer -->
-          <div class="blueprint-canvas">
-            <span class="corner-mark tl" aria-hidden="true"></span>
-            <span class="corner-mark tr" aria-hidden="true"></span>
-            <span class="corner-mark bl" aria-hidden="true"></span>
-            <span class="corner-mark br" aria-hidden="true"></span>
-
-            <div class="blueprint-scroll">
-              <div id="pack-diagram" class="pack-diagram" aria-live="polite"></div>
+          <!-- Physical Battery Housing: Molded Top Lid + Cutaway Cell Chamber -->
+          <div class="battery-housing">
+            <div class="battery-lid-cap" aria-hidden="true">
+              <span class="lid-vent left"></span>
+              <span class="lid-grip"></span>
+              <span class="lid-vent right"></span>
             </div>
 
-            <div id="blueprint-footer" class="blueprint-footer" aria-live="polite">
-              <div class="bp-output-line">
-                <span class="bp-spec-label">Total Output</span>
-                <div class="bp-output-values">
-                  <strong id="out-voltage">— V</strong>
-                  <span class="out-sep" aria-hidden="true">·</span>
-                  <strong id="out-amps">— Ah</strong>
-                  <span class="out-sep" aria-hidden="true">·</span>
-                  <strong class="out-power-val" id="out-power">— Wh</strong>
+            <div class="blueprint-canvas">
+              <span class="casing-rib left" aria-hidden="true"></span>
+              <span class="casing-rib right" aria-hidden="true"></span>
+              <span class="casing-bolt tl" aria-hidden="true"></span>
+              <span class="casing-bolt tr" aria-hidden="true"></span>
+              <span class="casing-bolt bl" aria-hidden="true"></span>
+              <span class="casing-bolt br" aria-hidden="true"></span>
+              <span class="internal-bus neg" aria-hidden="true">−</span>
+              <span class="internal-bus pos" aria-hidden="true">+</span>
+
+              <div class="blueprint-scroll">
+                <div id="pack-diagram" class="pack-diagram" aria-live="polite"></div>
+              </div>
+
+              <div id="blueprint-footer" class="blueprint-footer" aria-live="polite">
+                <div class="bp-output-line">
+                  <span class="bp-spec-label">Total Output</span>
+                  <div class="bp-output-values">
+                    <strong id="out-voltage">— V</strong>
+                    <span class="out-sep" aria-hidden="true">·</span>
+                    <strong id="out-amps">— Ah</strong>
+                    <span class="out-sep" aria-hidden="true">·</span>
+                    <strong class="out-power-val" id="out-power">— Wh</strong>
+                  </div>
                 </div>
               </div>
             </div>

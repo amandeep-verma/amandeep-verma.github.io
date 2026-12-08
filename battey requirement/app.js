@@ -528,16 +528,18 @@
     const outerPadX = 24;
     const casingInnerPadX = 36;
 
-    const topLidH = 66;
-    const casingTopPad = 24;
+    const topLidH = 74;
+    const lidCapH = 14;
+    const casingTopPad = 28;
     const casingBotPad = 24;
-    const footerH = 52;
+    const footerH = 54;
     const bottomDimH = 42;
     const belowBarH = 40;
 
     const casingW = Math.max(580, chainW + casingInnerPadX * 2);
     const casingX = outerPadX + leftDimAreaW + 14;
-    const casingY = topLidH;
+    const lidY = topLidH;
+    const casingY = lidY + lidCapH;
     const casingH = casingTopPad + colH + casingBotPad + footerH;
 
     const canvasW = casingX + casingW + outerPadX;
@@ -573,38 +575,56 @@
       ctx.restore();
     }
 
-    // Top-Left Negative Terminal Post (darker shade than #1a1a1a background)
-    const negX = casingX + 26;
-    drawRoundRect(ctx, negX + 18, casingY - 34, 24, 12, 3);
-    ctx.fillStyle = "#404040";
+    // Top-Left Negative Terminal Stud + Hex Nut + Collar (mounted on lidY)
+    const negX = casingX + 24;
+    drawRoundRect(ctx, negX + 21, lidY - 40, 18, 12, 3);
+    ctx.fillStyle = "#6b7280";
     ctx.fill();
-    drawRoundRect(ctx, negX, casingY - 24, 60, 26, 7);
-    ctx.fillStyle = "#0a0b0b";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    drawRoundRect(ctx, negX + 16, lidY - 30, 28, 7, 2);
+    ctx.fillStyle = "#4b5563";
+    ctx.fill();
+    ctx.stroke();
+
+    drawRoundRect(ctx, negX, lidY - 24, 60, 25, 7);
+    ctx.fillStyle = "#080909";
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.fillStyle = "#d4d4d4";
-    ctx.font = "600 11px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.font = "700 11px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("− NEG", negX + 30, casingY - 11);
+    ctx.fillText("− NEG", negX + 30, lidY - 11);
 
-    // Top-Right Positive Terminal Post
-    const posX = casingX + casingW - 86;
-    drawRoundRect(ctx, posX + 18, casingY - 34, 24, 12, 3);
-    ctx.fillStyle = "#ef4444";
+    // Top-Right Positive Terminal Stud + Hex Nut + Collar (mounted on lidY)
+    const posX = casingX + casingW - 84;
+    drawRoundRect(ctx, posX + 21, lidY - 40, 18, 12, 3);
+    ctx.fillStyle = "#f59e0b";
     ctx.fill();
-    drawRoundRect(ctx, posX, casingY - 24, 60, 26, 7);
-    ctx.fillStyle = "rgba(127, 29, 29, 0.45)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    drawRoundRect(ctx, posX + 16, lidY - 30, 28, 7, 2);
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+    ctx.stroke();
+
+    drawRoundRect(ctx, posX, lidY - 24, 60, 25, 7);
+    ctx.fillStyle = "rgba(127, 29, 29, 0.5)";
     ctx.fill();
     ctx.strokeStyle = "rgba(248, 113, 113, 0.45)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.fillStyle = "#fecaca";
-    ctx.fillText("+ POS", posX + 30, casingY - 11);
+    ctx.fillText("+ POS", posX + 30, lidY - 11);
 
-    // Top Center Standalone Topology Pill (separate from casing border)
+    // Top Center Standalone Topology Pill (separate from lid cap)
     const topoLabel = "TOPOLOGY";
     const topoValue = `${S}S * ${P}P = ${total} cells`;
     ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
@@ -615,7 +635,7 @@
     const pillW = tLabelW + 10 + tValW + 32;
     const pillH = 30;
     const pillX = casingX + (casingW - pillW) / 2;
-    const pillY = casingY - pillH - 12;
+    const pillY = lidY - pillH - 14;
 
     drawRoundRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
     ctx.fillStyle = "#111312";
@@ -634,19 +654,51 @@
     ctx.font = "600 13px 'IBM Plex Mono', ui-monospace, monospace";
     ctx.fillText(topoValue, pillX + 16 + tLabelW + 10, pillY + pillH / 2 + 0.5);
 
-    // Battery Casing Interior (translucent so diagonal watermark stays visible inside too)
-    drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
-    ctx.fillStyle = "rgba(12, 14, 13, 0.72)";
+    // Molded Side Casing Ribs
+    const ribTop = casingY + casingH * 0.25;
+    const ribH = casingH * 0.5;
+    drawRoundRect(ctx, casingX - 6, ribTop, 6, ribH, [4, 0, 0, 4]);
+    ctx.fillStyle = "#2b312e";
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 1;
     ctx.stroke();
+
+    drawRoundRect(ctx, casingX + casingW, ribTop, 6, ribH, [0, 4, 4, 0]);
+    ctx.fillStyle = "#2b312e";
+    ctx.fill();
+    ctx.stroke();
+
+    // Battery Casing Interior (cutaway body)
+    drawRoundRect(ctx, casingX, casingY - 2, casingW, casingH + 2, [0, 0, 14, 14]);
+    ctx.fillStyle = "rgba(12, 14, 13, 0.76)";
+    ctx.fill();
+    ctx.strokeStyle = "#2b312e";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Molded Battery Lid Cap overhanging the casing body
+    drawRoundRect(ctx, casingX - 5, lidY, casingW + 10, lidCapH, [8, 8, 3, 3]);
+    const lidGrad = ctx.createLinearGradient(0, lidY, 0, lidY + lidCapH);
+    lidGrad.addColorStop(0, "#323935");
+    lidGrad.addColorStop(0.65, "#202522");
+    lidGrad.addColorStop(1, "#161918");
+    ctx.fillStyle = lidGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Lid recessed handle grip notch
+    drawRoundRect(ctx, casingX + casingW / 2 - 42, lidY + 4.5, 84, 5, 2.5);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.fill();
 
     // Clip CAD grid inside battery casing
     ctx.save();
-    drawRoundRect(ctx, casingX, casingY, casingW, casingH, 14);
+    drawRoundRect(ctx, casingX, casingY, casingW, casingH, [0, 0, 14, 14]);
     ctx.clip();
-    ctx.strokeStyle = "rgba(145, 190, 235, 0.05)";
+    ctx.strokeStyle = "rgba(145, 190, 235, 0.04)";
     ctx.lineWidth = 1;
     for (let gx = casingX; gx <= casingX + casingW; gx += 24) {
       ctx.beginPath();
@@ -662,14 +714,45 @@
     }
     ctx.restore();
 
-    // Outside Left: Parallel dimension line spanning the battery casing height (2-line pill)
+    // 4 Corner Hex Bolts + Internal Busbar Polarity Leads
+    [
+      [casingX + 14, casingY + 14],
+      [casingX + casingW - 14, casingY + 14],
+      [casingX + 14, casingY + casingH - 14],
+      [casingX + casingW - 14, casingY + casingH - 14],
+    ].forEach(([bx, by]) => {
+      ctx.beginPath();
+      ctx.arc(bx, by, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#64748b";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    ctx.font = "700 11px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    drawRoundRect(ctx, casingX + 34, casingY + 8, 20, 18, 4);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+    ctx.fill();
+    ctx.fillStyle = "rgba(212, 212, 212, 0.7)";
+    ctx.fillText("−", casingX + 44, casingY + 17);
+
+    drawRoundRect(ctx, casingX + casingW - 54, casingY + 8, 20, 18, 4);
+    ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
+    ctx.fill();
+    ctx.fillStyle = "rgba(252, 165, 165, 0.85)";
+    ctx.fillText("+", casingX + casingW - 44, casingY + 17);
+
+    // Outside Left: Parallel dimension line spanning the full battery housing height (lid + body)
     const vLineX = outerPadX + leftDimAreaW / 2;
     ctx.strokeStyle = "rgba(74, 222, 128, 0.65)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(vLineX - 6, casingY);
-    ctx.lineTo(vLineX + 6, casingY);
-    ctx.moveTo(vLineX, casingY);
+    ctx.moveTo(vLineX - 6, lidY);
+    ctx.lineTo(vLineX + 6, lidY);
+    ctx.moveTo(vLineX, lidY);
     ctx.lineTo(vLineX, casingY + casingH);
     ctx.moveTo(vLineX - 6, casingY + casingH);
     ctx.lineTo(vLineX + 6, casingY + casingH);
@@ -680,7 +763,7 @@
     ctx.font = "600 12px 'IBM Plex Mono', ui-monospace, monospace";
     const pW = Math.max(ctx.measureText(pLabelStr).width + 22, 74);
     const pH = 38;
-    const pMidY = casingY + casingH / 2;
+    const pMidY = (lidY + casingY + casingH) / 2;
     drawRoundRect(ctx, vLineX - pW / 2, pMidY - pH / 2, pW, pH, 12);
     ctx.fillStyle = "#0b2618";
     ctx.fill();
@@ -780,28 +863,37 @@
       cursorX += colW;
     });
 
-    // Bottom Casing Spec Footer: TOTAL OUTPUT inside the battery casing
-    const footerTopY = casingY + casingH - footerH;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    // Engraved Battery Spec Nameplate: TOTAL OUTPUT inside the battery casing
+    const npX = casingX + 24;
+    const npW = casingW - 48;
+    const npY = casingY + casingH - footerH + 8;
+    const npH = 34;
+    drawRoundRect(ctx, npX, npY, npW, npH, 7);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(casingX + 20, footerTopY);
-    ctx.lineTo(casingX + casingW - 20, footerTopY);
     ctx.stroke();
 
-    const textY = footerTopY + 26;
+    const textY = npY + npH / 2;
     ctx.textBaseline = "middle";
 
-    // Single-line TOTAL OUTPUT inside battery casing footer
+    // Single-line centered TOTAL OUTPUT inside nameplate
+    const outSummary = `${formatNum(achievedV)} V · ${formatNum(achievedA)} Ah · ${energyText}`;
+    ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
+    const outLblW = ctx.measureText("TOTAL OUTPUT").width;
+    ctx.font = "600 13.5px 'IBM Plex Mono', ui-monospace, monospace";
+    const outValW = ctx.measureText(outSummary).width;
+    const totalLineW = outLblW + 12 + outValW;
+    const lineStartX = casingX + (casingW - totalLineW) / 2;
+
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
     ctx.font = "600 10.5px 'DM Sans', -apple-system, sans-serif";
-    ctx.fillText("TOTAL OUTPUT", casingX + 24, textY);
-    const outLblW = ctx.measureText("TOTAL OUTPUT").width;
-    const outSummary = `${formatNum(achievedV)} V · ${formatNum(achievedA)} Ah · ${energyText}`;
+    ctx.fillText("TOTAL OUTPUT", lineStartX, textY);
     ctx.fillStyle = "#4ade80";
     ctx.font = "600 13.5px 'IBM Plex Mono', ui-monospace, monospace";
-    ctx.fillText(outSummary, casingX + 24 + outLblW + 12, textY);
+    ctx.fillText(outSummary, lineStartX + outLblW + 12, textY);
 
     // Outside Bottom: Series dimension line spanning the battery casing width
     const hLineY = casingY + casingH + 22;

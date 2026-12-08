@@ -599,42 +599,64 @@ body {
   align-items: center;
 }
 
-.terminal-post {
-  width: 26px;
-  height: 10px;
-  border-radius: 4px 4px 0 0;
+/* Machined M8 Terminal Stud + Hex Collar */
+.terminal-stud {
+  width: 18px;
+  height: 11px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #94a3b8 0%, #e2e8f0 42%, #64748b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: none;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.terminal-nut {
+  width: 28px;
+  height: 6px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #64748b 0%, #cbd5e1 45%, #475569 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom: none;
 }
 
 .terminal-collar {
-  padding: 5px 12px;
-  border-radius: 8px 8px 0 0;
+  padding: 4px 12px 5px;
+  border-radius: 7px 7px 0 0;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
   border-bottom: none;
   white-space: nowrap;
 }
 
-.top-terminal.neg .terminal-post {
-  background: linear-gradient(180deg, #525252, #262626);
+.top-terminal.neg .terminal-stud {
+  background: linear-gradient(90deg, #4b5563 0%, #9ca3af 45%, #374151 100%);
+}
+
+.top-terminal.neg .terminal-nut {
+  background: linear-gradient(90deg, #374151 0%, #6b7280 50%, #1f2937 100%);
 }
 
 .top-terminal.neg .terminal-collar {
-  background: #0a0b0b;
+  background: linear-gradient(180deg, #111313 0%, #070808 100%);
   color: #d4d4d4;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-bottom: none;
 }
 
-.top-terminal.pos .terminal-post {
-  background: linear-gradient(180deg, #fca5a5, #dc2626);
+.top-terminal.pos .terminal-stud {
+  background: linear-gradient(90deg, #b45309 0%, #fbbf24 45%, #92400e 100%);
+}
+
+.top-terminal.pos .terminal-nut {
+  background: linear-gradient(90deg, #991b1b 0%, #f87171 50%, #7f1d1d 100%);
 }
 
 .top-terminal.pos .terminal-collar {
-  background: rgba(220, 38, 38, 0.24);
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.36) 0%, rgba(127, 29, 29, 0.42) 100%);
   color: #fecaca;
-  border: 1px solid rgba(248, 113, 113, 0.42);
+  border: 1px solid rgba(248, 113, 113, 0.45);
   border-bottom: none;
 }
 
@@ -710,23 +732,157 @@ body {
   padding: 12px 6px 0;
 }
 
-/* Casing Interior */
-.blueprint-canvas {
+/* Physical Battery Housing: Molded Lid + Cutaway Casing Body */
+.battery-housing {
   grid-column: 2;
   grid-row: 2;
+  display: flex;
+  flex-direction: column;
   position: relative;
-  border-radius: var(--radius-md);
+}
+
+.battery-lid-cap {
+  position: relative;
+  width: calc(100% + 10px);
+  margin-left: -5px;
+  height: 14px;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #323935 0%, #202522 65%, #161918 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.18);
-  background-color: rgba(12, 14, 13, 0.72);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 10px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.lid-grip {
+  width: 84px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lid-vent {
+  position: absolute;
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.lid-vent.left {
+  left: 18px;
+}
+
+.lid-vent.right {
+  right: 18px;
+}
+
+/* Casing Interior */
+.blueprint-canvas {
+  position: relative;
+  border-radius: 0 0 14px 14px;
+  border: 3px solid #2b312e;
+  border-top: none;
+  background-color: rgba(12, 14, 13, 0.76);
   background-image:
-    linear-gradient(rgba(145, 190, 235, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(145, 190, 235, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(145, 190, 235, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(145, 190, 235, 0.04) 1px, transparent 1px);
   background-size: 24px 24px;
-  padding: 24px 22px 15px;
+  padding: 24px 22px 14px;
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 12px 26px rgba(0, 0, 0, 0.75),
+    0 18px 36px -14px rgba(0, 0, 0, 0.75);
+}
+
+/* Molded Side Ribs on Battery Wall */
+.casing-rib {
+  position: absolute;
+  top: 26%;
+  bottom: 26%;
+  width: 5px;
+  background: linear-gradient(180deg, #2b312e, #1a1e1c, #2b312e);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.casing-rib.left {
+  left: -7px;
+  border-radius: 4px 0 0 4px;
+  border-right: none;
+}
+
+.casing-rib.right {
+  right: -7px;
+  border-radius: 0 4px 4px 0;
+  border-left: none;
+}
+
+/* Internal Busbar Polarity Leads */
+.internal-bus {
+  position: absolute;
+  top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.internal-bus.neg {
+  left: 34px;
+  color: rgba(212, 212, 212, 0.7);
+  background: rgba(255, 255, 255, 0.05);
+  border-top: 2px solid rgba(163, 163, 163, 0.45);
+}
+
+.internal-bus.pos {
+  right: 34px;
+  color: rgba(252, 165, 165, 0.85);
+  background: rgba(220, 38, 38, 0.14);
+  border-top: 2px solid rgba(248, 113, 113, 0.55);
+}
+
+/* Machined Corner Hex Bolts */
+.casing-bolt {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #94a3b8 0%, #475569 55%, #1e293b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.casing-bolt.tl {
+  top: 10px;
+  left: 10px;
+}
+
+.casing-bolt.tr {
+  top: 10px;
+  right: 10px;
+}
+
+.casing-bolt.bl {
+  bottom: 10px;
+  left: 10px;
+}
+
+.casing-bolt.br {
+  bottom: 10px;
+  right: 10px;
 }
 
 .blueprint-scroll {
@@ -736,14 +892,18 @@ body {
   padding-bottom: 4px;
 }
 
+/* Engraved Battery Spec Nameplate */
 .blueprint-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  padding: 13px 10px 2px;
-  border-top: 1px solid var(--border-dark);
+  justify-content: center;
+  padding: 9px 16px;
+  margin: 0 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .bp-spec {
@@ -782,39 +942,6 @@ body {
   font-size: 0.84rem;
   font-weight: 500;
   color: var(--dark-ink);
-}
-
-.corner-mark {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-color: rgba(145, 190, 235, 0.3);
-  border-style: solid;
-  pointer-events: none;
-}
-
-.corner-mark.tl {
-  top: 10px;
-  left: 10px;
-  border-width: 1.5px 0 0 1.5px;
-}
-
-.corner-mark.tr {
-  top: 10px;
-  right: 10px;
-  border-width: 1.5px 1.5px 0 0;
-}
-
-.corner-mark.bl {
-  bottom: 10px;
-  left: 10px;
-  border-width: 0 0 1.5px 1.5px;
-}
-
-.corner-mark.br {
-  bottom: 10px;
-  right: 10px;
-  border-width: 0 1.5px 1.5px 0;
 }
 
 .pack-diagram {
@@ -1242,14 +1369,59 @@ body {
     margin-top: 10px;
   }
 
+  .battery-lid-cap {
+    width: calc(100% + 6px);
+    margin-left: -3px;
+    height: 11px;
+  }
+
+  .lid-grip {
+    width: 56px;
+    height: 4px;
+  }
+
+  .lid-vent {
+    display: none;
+  }
+
+  .casing-rib {
+    width: 3px;
+  }
+
+  .casing-rib.left {
+    left: -5px;
+  }
+
+  .casing-rib.right {
+    right: -5px;
+  }
+
+  .internal-bus {
+    font-size: 0.64rem;
+    padding: 2px 5px;
+  }
+
+  .internal-bus.neg {
+    left: 24px;
+  }
+
+  .internal-bus.pos {
+    right: 24px;
+  }
+
+  .casing-bolt {
+    width: 6px;
+    height: 6px;
+  }
+
   .bp-output-line {
-    gap: 5px;
+    gap: 4px;
     width: 100%;
     justify-content: space-between;
   }
 
   .bp-output-line .bp-spec-label {
-    font-size: 0.54rem;
+    font-size: 0.52rem;
     letter-spacing: 0.02em;
   }
 
@@ -1258,16 +1430,17 @@ body {
   }
 
   .bp-output-values strong {
-    font-size: 0.62rem;
+    font-size: 0.59rem;
   }
 
   .blueprint-canvas {
-    padding: 14px 8px 12px;
-    gap: 12px;
+    padding: 20px 8px 12px;
+    gap: 10px;
   }
 
   .blueprint-footer {
-    padding: 10px 8px 4px;
+    padding: 7px 9px;
+    margin: 0 4px;
   }
 
   .below-battery-bar {
