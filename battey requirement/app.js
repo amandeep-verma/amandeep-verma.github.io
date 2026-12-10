@@ -4,7 +4,7 @@
   /**
    * Battery cell catalog.
    * Add new cell objects to this array to support additional cell types across the entire app.
-   * Example: { id: "nmc-3.7-5", name: "NMC 21700 3.7V 5A", voltage: 3.7, amps: 5 }
+   * Example: { id: "nmc-21700-3.7-5", name: "NMC 21700 (3.7V 5Ah)", voltage: 3.7, amps: 5 }
    */
   const CELL_TYPES = [
     {
@@ -18,6 +18,12 @@
       name: "LiFePO4 3.2V 6Ah",
       voltage: 3.2,
       amps: 6,
+    },
+    {
+      id: "nmc-21700-3.7-5",
+      name: "NMC 21700 (3.7V 5Ah)",
+      voltage: 3.7,
+      amps: 5,
     },
   ];
 
