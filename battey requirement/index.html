@@ -101,6 +101,29 @@
             </div>
             <p class="field-error hidden" id="amps-error" role="alert"></p>
           </div>
+
+          <div class="control-item control-cost">
+            <div class="control-label-row">
+              <label class="control-label" for="cost-per-cell">Cost per cell</label>
+            </div>
+            <div class="stepper-box" id="cost-frame">
+              <div class="input-core">
+                <span class="unit-suffix currency-prefix">₹</span>
+                <input
+                  id="cost-per-cell"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  value=""
+                  placeholder="e.g. 150"
+                  class="num-input"
+                />
+                <span class="unit-suffix">/ cell</span>
+              </div>
+            </div>
+            <p class="field-error hidden" id="cost-error" role="alert"></p>
+          </div>
         </div>
 
         <!-- Sustainable EV Green Lithium Cell Showcase -->
@@ -179,12 +202,13 @@
 
         <article class="metric-card accent-total">
           <div class="metric-top">
-            <span class="metric-eyebrow">Total Cells</span>
+            <span class="metric-eyebrow">Total Cells : Total Price</span>
             <span class="metric-badge total-badge" id="res-config-code">—</span>
           </div>
-          <div class="metric-figure">
+          <div class="metric-figure metric-figure-split">
             <strong id="res-total">—</strong>
-            <span>cells</span>
+            <span class="figure-colon hidden" id="res-price-colon" aria-hidden="true">:</span>
+            <strong id="res-total-price" class="total-price-value hidden"></strong>
           </div>
           <p class="metric-sub" id="res-total-sub">Awaiting voltage &amp; capacity</p>
         </article>

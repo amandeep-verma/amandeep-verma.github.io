@@ -41,6 +41,7 @@
     selectedCellId: CELL_TYPES[0].id,
     targetVoltage: null,
     targetAmps: null,
+    costPerCell: null,
     lastCalc: null,
   };
 
@@ -52,16 +53,21 @@
     minAmpsHint: document.getElementById("min-amps-hint"),
     voltageFrame: document.getElementById("voltage-frame"),
     ampsFrame: document.getElementById("amps-frame"),
+    costFrame: document.getElementById("cost-frame"),
     targetVoltage: document.getElementById("target-voltage"),
     targetAmps: document.getElementById("target-amps"),
+    costPerCell: document.getElementById("cost-per-cell"),
     voltageError: document.getElementById("voltage-error"),
     ampsError: document.getElementById("amps-error"),
+    costError: document.getElementById("cost-error"),
 
     resSeries: document.getElementById("res-series"),
     resSeriesSub: document.getElementById("res-series-sub"),
     resParallel: document.getElementById("res-parallel"),
     resParallelSub: document.getElementById("res-parallel-sub"),
     resTotal: document.getElementById("res-total"),
+    resPriceColon: document.getElementById("res-price-colon"),
+    resTotalPrice: document.getElementById("res-total-price"),
     resConfigCode: document.getElementById("res-config-code"),
     resTotalSub: document.getElementById("res-total-sub"),
 
@@ -139,6 +145,12 @@
     return Number(value.toFixed(maxDecimals)).toString();
   }
 
+  function formatRupees(value) {
+    if (!Number.isFinite(value)) return "₹0";
+    const rounded = Number(value.toFixed(2));
+    return `₹${rounded.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  }
+
   function formatEnergy(wattHours) {
     return wattHours >= 1000 ? `${formatNum(wattHours / 1000, 2)} kWh` : `${formatNum(wattHours)} Wh`;
   }
@@ -183,21 +195,44 @@
 
   function validateField(kind, commitClamp = false) {
     const cell = getSelectedCell();
-    const isVoltage = kind === "voltage";
-    const input = isVoltage ? el.targetVoltage : el.targetAmps;
-    const frame = isVoltage ? el.voltageFrame : el.ampsFrame;
-    const errEl = isVoltage ? el.voltageError : el.ampsError;
-    const minVal = isVoltage ? cell.voltage : cell.amps;
-    const unit = isVoltage ? "V" : "Ah";
+    const fieldConfigs = {
+      voltage: {
+        input: el.targetVoltage,
+        frame: el.voltageFrame,
+        errEl: el.voltageError,
+        minVal: cell.voltage,
+        unit: "V",
+        stateKey: "targetVoltage",
+      },
+      amps: {
+        input: el.targetAmps,
+        frame: el.ampsFrame,
+        errEl: el.ampsError,
+        minVal: cell.amps,
+        unit: "Ah",
+        stateKey: "targetAmps",
+      },
+      cost: {
+        input: el.costPerCell,
+        frame: el.costFrame,
+        errEl: el.costError,
+        minVal: 0,
+        unit: "",
+        prefix: "₹",
+        stateKey: "costPerCell",
+      },
+    };
+    const cfg = fieldConfigs[kind];
+    if (!cfg || !cfg.input) return;
 
+    const { input, frame, errEl, minVal, unit, prefix = "", stateKey } = cfg;
     const rawText = input.value.trim();
 
     if (rawText === "") {
       frame.classList.remove("invalid");
       errEl.classList.add("hidden");
       errEl.textContent = "";
-      if (isVoltage) state.targetVoltage = null;
-      else state.targetAmps = null;
+      state[stateKey] = null;
       return;
     }
 
@@ -207,17 +242,15 @@
     if (isInvalid) {
       if (commitClamp) {
         input.value = String(minVal);
-        if (isVoltage) state.targetVoltage = minVal;
-        else state.targetAmps = minVal;
+        state[stateKey] = minVal;
         frame.classList.remove("invalid");
         errEl.classList.add("hidden");
         errEl.textContent = "";
       } else {
         frame.classList.add("invalid");
         errEl.classList.remove("hidden");
-        errEl.textContent = `Min ${formatNum(minVal)} ${unit}`;
-        if (isVoltage) state.targetVoltage = null;
-        else state.targetAmps = null;
+        errEl.textContent = unit ? `Min ${prefix}${formatNum(minVal)} ${unit}` : `Min ${prefix}${formatNum(minVal)}`;
+        state[stateKey] = null;
       }
       return;
     }
@@ -225,8 +258,7 @@
     frame.classList.remove("invalid");
     errEl.classList.add("hidden");
     errEl.textContent = "";
-    if (isVoltage) state.targetVoltage = parsed;
-    else state.targetAmps = parsed;
+    state[stateKey] = parsed;
   }
 
   function createCellSvg() {
@@ -433,7 +465,18 @@
 
       el.resTotal.textContent = String(total);
       el.resConfigCode.textContent = `${S}S ${P}P`;
-      el.resTotalSub.textContent = `${S} series × ${P} parallel`;
+      if (state.costPerCell !== null) {
+        const totalPrice = state.costPerCell * total;
+        el.resPriceColon.classList.remove("hidden");
+        el.resTotalPrice.classList.remove("hidden");
+        el.resTotalPrice.textContent = formatRupees(totalPrice);
+        el.resTotalSub.textContent = `${S} series × ${P} parallel · ${total} × ${formatRupees(state.costPerCell)}`;
+      } else {
+        el.resPriceColon.classList.add("hidden");
+        el.resTotalPrice.classList.add("hidden");
+        el.resTotalPrice.textContent = "";
+        el.resTotalSub.textContent = `${S} series × ${P} parallel`;
+      }
       el.outPower.textContent = energyText;
       el.bpTopologySummary.textContent = `${S}S * ${P}P = ${total} cells`;
 
@@ -447,6 +490,9 @@
       el.bpTopologySummary.textContent = "Awaiting target";
 
       el.resTotal.textContent = "—";
+      el.resPriceColon.classList.add("hidden");
+      el.resTotalPrice.classList.add("hidden");
+      el.resTotalPrice.textContent = "";
       el.resConfigCode.textContent = "—";
       el.resTotalSub.textContent = "Awaiting voltage & capacity";
       el.outPower.textContent = "— Wh";
@@ -985,6 +1031,16 @@
 
   el.targetAmps.addEventListener("change", () => {
     validateField("amps", true);
+    renderResults();
+  });
+
+  el.costPerCell.addEventListener("input", () => {
+    validateField("cost", false);
+    renderResults();
+  });
+
+  el.costPerCell.addEventListener("change", () => {
+    validateField("cost", true);
     renderResults();
   });
 

@@ -138,8 +138,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 22px 26px;
+  gap: 20px;
+  padding: 22px 24px;
   background: var(--grey-100);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
@@ -149,7 +149,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 16px;
+  gap: 14px;
 }
 
 .control-item {
@@ -159,11 +159,15 @@ body {
 }
 
 .control-cell {
-  width: 245px;
+  width: 232px;
 }
 
 .control-numeric {
-  width: 178px;
+  width: 164px;
+}
+
+.control-cost {
+  width: 162px;
 }
 
 .control-label-row {
@@ -199,9 +203,9 @@ body {
   border-radius: var(--radius-md);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
-  padding: 10px 12px;
+  padding: 10px 10px;
   height: 44px;
   cursor: pointer;
   box-shadow: 0 1px 4px rgba(12, 12, 13, 0.05);
@@ -287,6 +291,11 @@ body {
   color: var(--ink-secondary);
   user-select: none;
   flex-shrink: 0;
+}
+
+.currency-prefix {
+  color: var(--ink);
+  font-size: 0.9rem;
 }
 
 .field-error {
@@ -409,6 +418,27 @@ body {
   font-size: 0.84rem;
   font-weight: 500;
   color: var(--ink-secondary);
+}
+
+.metric-figure-split {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.metric-figure-split strong {
+  font-size: clamp(1.5rem, 2.2vw, 2.05rem);
+}
+
+.metric-figure-split .figure-colon {
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 1.9vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-secondary);
+}
+
+.metric-figure-split .total-price-value {
+  color: #15803d;
 }
 
 .metric-sub {
@@ -1259,6 +1289,11 @@ body {
   }
 
   .control-numeric {
+    width: 100%;
+  }
+
+  .control-cost {
+    grid-column: 1 / -1;
     width: 100%;
   }
 
