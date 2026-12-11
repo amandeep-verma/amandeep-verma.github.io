@@ -149,7 +149,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
 }
 
 .control-item {
@@ -159,15 +159,15 @@ body {
 }
 
 .control-cell {
-  width: 232px;
+  width: 254px;
 }
 
 .control-numeric {
-  width: 164px;
+  width: 162px;
 }
 
 .control-cost {
-  width: 162px;
+  width: 158px;
 }
 
 .control-label-row {
@@ -360,6 +360,12 @@ body {
   gap: 8px;
 }
 
+.badge-pair {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .metric-eyebrow {
   font-family: var(--font-heading);
   font-size: 0.95rem;
@@ -391,10 +397,16 @@ body {
   border: 1px solid var(--border-light);
 }
 
+.price-badge {
+  background: var(--eco-dim-light);
+  color: #15803d;
+}
+
 .metric-figure {
   display: flex;
   align-items: baseline;
   gap: 8px;
+  min-height: 2.2rem;
 }
 
 .metric-figure strong {
@@ -406,39 +418,42 @@ body {
   color: var(--ink);
 }
 
-.accent-series .metric-figure strong {
+.metric-figure-sp {
+  gap: 5px;
+}
+
+.metric-figure strong.series-value {
   color: var(--series-ink);
 }
 
-.accent-parallel .metric-figure strong {
+.metric-figure strong.parallel-value,
+.accent-price .metric-figure strong {
   color: #15803d;
+}
+
+.metric-figure .sp-unit {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.metric-figure .sp-mul {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin: 0 3px;
+}
+
+.accent-price .metric-figure strong {
+  font-size: clamp(1.55rem, 2.3vw, 2.2rem);
 }
 
 .metric-figure span {
   font-size: 0.84rem;
   font-weight: 500;
   color: var(--ink-secondary);
-}
-
-.metric-figure-split {
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.metric-figure-split strong {
-  font-size: clamp(1.5rem, 2.2vw, 2.05rem);
-}
-
-.metric-figure-split .figure-colon {
-  font-family: var(--font-mono);
-  font-size: clamp(1.35rem, 1.9vw, 1.85rem);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--ink-secondary);
-}
-
-.metric-figure-split .total-price-value {
-  color: #15803d;
 }
 
 .metric-sub {
@@ -1238,7 +1253,7 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .accent-total {
+  .accent-topology {
     grid-column: 1 / -1;
   }
 }
@@ -1325,11 +1340,34 @@ body {
   }
 
   .metric-card {
-    padding: 14px;
+    padding: 13px 12px;
+  }
+
+  .metric-eyebrow {
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
+  .metric-badge {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+
+  .metric-sub {
+    font-size: 0.66rem;
+  }
+
+  .metric-figure {
+    min-height: 1.9rem;
   }
 
   .metric-figure strong {
-    font-size: 1.9rem;
+    font-size: 1.85rem;
+  }
+
+  .accent-price .metric-figure strong {
+    font-size: clamp(1.3rem, 4.5vw, 1.8rem);
   }
 
   .blueprint-panel {

@@ -176,41 +176,45 @@
 
       <!-- 3-CARD TELEMETRY STRIP -->
       <section class="telemetry-grid" aria-label="Pack Calculation Results">
-        <article class="metric-card accent-series">
+        <article class="metric-card accent-topology">
           <div class="metric-top">
-            <span class="metric-eyebrow">In Series</span>
-            <span class="metric-badge series-badge">S</span>
+            <span class="metric-eyebrow">In Series · In Parallel</span>
+            <div class="badge-pair">
+              <span class="metric-badge series-badge">S</span>
+              <span class="metric-badge parallel-badge">P</span>
+            </div>
           </div>
-          <div class="metric-figure">
-            <strong id="res-series">—</strong>
-            <span>cells</span>
+          <div class="metric-figure metric-figure-sp">
+            <strong id="res-series" class="series-value">—</strong>
+            <span class="sp-unit">S</span>
+            <span class="sp-mul" aria-hidden="true">×</span>
+            <strong id="res-parallel" class="parallel-value">—</strong>
+            <span class="sp-unit">P</span>
           </div>
-          <p class="metric-sub" id="res-series-sub">Enter target voltage</p>
-        </article>
-
-        <article class="metric-card accent-parallel">
-          <div class="metric-top">
-            <span class="metric-eyebrow">In Parallel</span>
-            <span class="metric-badge parallel-badge">P</span>
-          </div>
-          <div class="metric-figure">
-            <strong id="res-parallel">—</strong>
-            <span>cells</span>
-          </div>
-          <p class="metric-sub" id="res-parallel-sub">Enter target capacity</p>
+          <p class="metric-sub" id="res-sp-sub">Enter voltage &amp; capacity</p>
         </article>
 
         <article class="metric-card accent-total">
           <div class="metric-top">
-            <span class="metric-eyebrow">Total Cells : Total Price</span>
+            <span class="metric-eyebrow">Total Cells</span>
             <span class="metric-badge total-badge" id="res-config-code">—</span>
           </div>
-          <div class="metric-figure metric-figure-split">
+          <div class="metric-figure">
             <strong id="res-total">—</strong>
-            <span class="figure-colon hidden" id="res-price-colon" aria-hidden="true">:</span>
-            <strong id="res-total-price" class="total-price-value hidden"></strong>
+            <span>cells</span>
           </div>
           <p class="metric-sub" id="res-total-sub">Awaiting voltage &amp; capacity</p>
+        </article>
+
+        <article class="metric-card accent-price">
+          <div class="metric-top">
+            <span class="metric-eyebrow">Total Price</span>
+            <span class="metric-badge price-badge">₹</span>
+          </div>
+          <div class="metric-figure">
+            <strong id="res-total-price" class="total-price-value"></strong>
+          </div>
+          <p class="metric-sub" id="res-price-sub">Enter targets &amp; cell cost</p>
         </article>
       </section>
 

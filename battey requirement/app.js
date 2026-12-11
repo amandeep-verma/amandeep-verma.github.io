@@ -9,13 +9,13 @@
   const CELL_TYPES = [
     {
       id: "lfp-3.2-15",
-      name: "LiFePO4 3.2V 15Ah",
+      name: "LiFePO4 32140 (3.2V 15Ah)",
       voltage: 3.2,
       amps: 15,
     },
     {
       id: "lfp-3.2-6",
-      name: "LiFePO4 3.2V 6Ah",
+      name: "LiFePO4 32700 (3.2V 6Ah)",
       voltage: 3.2,
       amps: 6,
     },
@@ -62,14 +62,13 @@
     costError: document.getElementById("cost-error"),
 
     resSeries: document.getElementById("res-series"),
-    resSeriesSub: document.getElementById("res-series-sub"),
     resParallel: document.getElementById("res-parallel"),
-    resParallelSub: document.getElementById("res-parallel-sub"),
+    resSpSub: document.getElementById("res-sp-sub"),
     resTotal: document.getElementById("res-total"),
-    resPriceColon: document.getElementById("res-price-colon"),
     resTotalPrice: document.getElementById("res-total-price"),
     resConfigCode: document.getElementById("res-config-code"),
     resTotalSub: document.getElementById("res-total-sub"),
+    resPriceSub: document.getElementById("res-price-sub"),
 
     outVoltage: document.getElementById("out-voltage"),
     outAmps: document.getElementById("out-amps"),
@@ -431,12 +430,10 @@
     if (series) {
       const achievedV = series.count * cell.voltage;
       el.resSeries.textContent = String(series.count);
-      el.resSeriesSub.textContent = `${series.count} × ${formatNum(cell.voltage)} V = ${formatNum(achievedV)} V`;
       el.outVoltage.textContent = `${formatNum(achievedV)} V`;
       el.dimSeriesText.textContent = `${series.count} Series`;
     } else {
       el.resSeries.textContent = "—";
-      el.resSeriesSub.textContent = "Enter target voltage";
       el.outVoltage.textContent = "— V";
       el.dimSeriesText.textContent = "— Series";
     }
@@ -444,14 +441,22 @@
     if (parallel) {
       const achievedA = parallel.count * cell.amps;
       el.resParallel.textContent = String(parallel.count);
-      el.resParallelSub.textContent = `${parallel.count} × ${formatNum(cell.amps)} Ah = ${formatNum(achievedA)} Ah`;
       el.outAmps.textContent = `${formatNum(achievedA)} Ah`;
       el.dimParallelCount.textContent = String(parallel.count);
     } else {
       el.resParallel.textContent = "—";
-      el.resParallelSub.textContent = "Enter target capacity";
       el.outAmps.textContent = "— Ah";
       el.dimParallelCount.textContent = "—";
+    }
+
+    if (series && parallel) {
+      el.resSpSub.textContent = `${formatNum(series.count * cell.voltage)} V · ${formatNum(parallel.count * cell.amps)} Ah`;
+    } else if (series) {
+      el.resSpSub.textContent = `${formatNum(series.count * cell.voltage)} V · Enter capacity`;
+    } else if (parallel) {
+      el.resSpSub.textContent = `Enter voltage · ${formatNum(parallel.count * cell.amps)} Ah`;
+    } else {
+      el.resSpSub.textContent = "Enter voltage & capacity";
     }
 
     if (series && parallel) {
@@ -465,18 +470,17 @@
 
       el.resTotal.textContent = String(total);
       el.resConfigCode.textContent = `${S}S ${P}P`;
+      el.resTotalSub.textContent = `${S} series × ${P} parallel`;
+
       if (state.costPerCell !== null) {
         const totalPrice = state.costPerCell * total;
-        el.resPriceColon.classList.remove("hidden");
-        el.resTotalPrice.classList.remove("hidden");
         el.resTotalPrice.textContent = formatRupees(totalPrice);
-        el.resTotalSub.textContent = `${S} series × ${P} parallel · ${total} × ${formatRupees(state.costPerCell)}`;
+        el.resPriceSub.textContent = `${total} cells × ${formatRupees(state.costPerCell)}`;
       } else {
-        el.resPriceColon.classList.add("hidden");
-        el.resTotalPrice.classList.add("hidden");
         el.resTotalPrice.textContent = "";
-        el.resTotalSub.textContent = `${S} series × ${P} parallel`;
+        el.resPriceSub.textContent = "Enter cost per cell";
       }
+
       el.outPower.textContent = energyText;
       el.bpTopologySummary.textContent = `${S}S * ${P}P = ${total} cells`;
 
@@ -490,11 +494,12 @@
       el.bpTopologySummary.textContent = "Awaiting target";
 
       el.resTotal.textContent = "—";
-      el.resPriceColon.classList.add("hidden");
-      el.resTotalPrice.classList.add("hidden");
       el.resTotalPrice.textContent = "";
       el.resConfigCode.textContent = "—";
       el.resTotalSub.textContent = "Awaiting voltage & capacity";
+      el.resPriceSub.textContent = state.costPerCell !== null
+        ? "Enter target voltage & capacity"
+        : "Enter targets & cell cost";
       el.outPower.textContent = "— Wh";
 
       if (!hasV && !hasA) {
